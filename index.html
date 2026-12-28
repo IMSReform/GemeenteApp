@@ -415,7 +415,7 @@ button.dtk:active .kaart{transform:translateY(3px);box-shadow:inset 0 1.5px 0 va
 .ytvak.kort .speler{width:auto;height:52vh;max-height:none;aspect-ratio:9/16;margin:0 auto;border-radius:16px}
 .ytt{font-size:19px;line-height:1.28;margin:14px 0 0}.ytl h3{margin:18px 0 6px}.ysam{white-space:pre-line;font-size:calc(16px*var(--s));line-height:1.55}.ysam.dicht{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}.ytl [data-ml]{margin-top:8px}
 .yh{display:flex;gap:14px;width:100%;align-items:baseline;padding:11px 8px;border-top:1px solid var(--lijn);font-size:calc(15.5px*var(--s));line-height:1.35}.yh i{font-style:normal;font-variant-numeric:tabular-nums;color:var(--link);font-weight:700;min-width:44px}.yh span{flex:1}.yh.nu{background:var(--lucht);border-radius:12px;border-color:transparent;font-weight:600}
-@media(min-width:900px){.yrij.kort{grid-template-columns:repeat(6,minmax(0,1fr))}.yrij.kort button{width:auto}.vel.wijdp{left:0;right:0}}
+@media(min-width:900px){.yrij.kort{grid-template-columns:repeat(var(--n,6),minmax(0,1fr))}.yrij.kort button{width:auto}.vel.wijdp{left:0;right:0}}
 .rij.jarig h3{display:flex;align-items:center;gap:10px;color:var(--inkt)}.rij.jarig h3 svg{color:#c9781f}.donker .rij.jarig h3 svg{color:var(--avond)}
 .zkt{font-size:26px;line-height:1.15;margin:4px 0 14px}
 /* altijd genoeg hoogte, zodat een korte lijst de pagina niet terugtrekt */
@@ -466,6 +466,7 @@ button.dtk:active .kaart{transform:translateY(3px);box-shadow:inset 0 1.5px 0 va
 .donker .rij.sabd:before{background:#4a3517}.donker .rij.sabd .dag b,.donker .rij.sabd .dag small{color:#ffcf8c}
 .rij.feest.sabd:before{top:4px;height:50px}
 .held .vandaag>.boekje{width:30px;height:30px;flex:none;stroke:none;filter:drop-shadow(0 2px 2px rgba(5,22,40,.38))}
+@media(max-width:899px){.yrij button.br{display:none}}
 </style>
 </head>
 <body>
@@ -501,7 +502,7 @@ function nuBewaren(){clearTimeout(svT);try{localStorage.setItem('gemeente',JSON.
 const S=(k,d)=>D[k]===undefined?d:D[k],zet=(k,v)=>{D[k]=v;bewaar()};
 addEventListener('pagehide',nuBewaren);document.addEventListener('visibilitychange',()=>{if(document.hidden)nuBewaren()});
 let mT;function meld(t,knop,fn){const m=$('#meld');m.innerHTML=`<span>${esc(t)}</span>`;if(knop){const b=document.createElement('button');b.textContent=knop;b.onclick=()=>{m.classList.remove('aan');fn()};m.append(b)}m.classList.add('aan');clearTimeout(mT);mT=setTimeout(()=>m.classList.remove('aan'),knop?6000:2600)}
-const J={},GD=window.GD=window.GD||{},DV='v33';
+const J={},GD=window.GD=window.GD||{},DV='v34';
 function script(u){return new Promise((g,f)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();g()};s.onerror=()=>{s.remove();f(new Error(u))};document.head.append(s)})}
 function data(u){const k=u.replace(/\.json$/,'');return J[k]||(J[k]=(GD[k]?Promise.resolve():script('data/'+k+'.js?'+DV).catch(()=>script('data/'+k+'.js'))).then(()=>{if(!GD[k])throw 0;return GD[k]}).catch(e=>{delete J[k];throw e}))}
 const geenNet='<div class="leeg"><b>Dit kon niet geladen worden</b>Controleer je internetverbinding en probeer het opnieuw.</div>';
@@ -1013,8 +1014,9 @@ const YTS='UUSHv5SQgBP1dG6CrbbOaWBuUA',GHD={};function ghData(n){return GHD[n]||
  if(!l)l=await data(n+'.json').catch(()=>({}));setTimeout(()=>{delete GHD[n]},6e5);return l})())}
 /* vol: op het tabblad Video's, met de laatste video's in plaats van alleen die van deze week */
 async function weekVideos(h,vol){const y=await ghData('youtube'),nu=Date.now(),g=nu-6*864e5,al=(Array.isArray(y)?y:y.v||[]).map(v=>({id:v[0],t:v[1],d:Date.parse(v[4]||v[2]),k:v[3]})).sort((a,b)=>b.d-a.d);if(!h||!h.isConnected||!al.length)return;
- const straks=al.filter(v=>v.d>nu).reverse(),l=al.filter(v=>v.d<=nu),kies=(l,n)=>{const w=l.filter(v=>v.d>=g);return w.length?w:l.slice(0,n)},vid=l.filter(v=>!v.k),n=vol?vid.slice(0,12):kies(vid,5),s=vol?l.filter(v=>v.k).slice(0,12):kies(l.filter(v=>v.k),6),week=!vol&&n.some(v=>v.d>=g);
- const rij=(l,k,p)=>`<div class="yrij${k?' kort':''}">${l.map(v=>`<button data-wv="${v.id}"${k?' data-kort':''}><span class="yt"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"></span><b>${esc(v.t)}</b>${k?'':`<small>${Hf(datum(isoV(new Date(v.d))))}${p?', '+klok(new Date(v.d))+' uur':''}</small>`}</button>`).join('')}</div>`;
+ const straks=al.filter(v=>v.d>nu).reverse(),l=al.filter(v=>v.d<=nu),/* alles van deze week, aangevuld met de vorige tot de rij vol is (r = aantal per rij op de computer); op de telefoon minstens 4 */
+  kies=(l,r)=>{const w=l.filter(v=>v.d>=g).length;return l.slice(0,Math.ceil(Math.max(w,1)/r)*r).map((v,i)=>i<Math.max(w,4)?v:{...v,br:1})},vid=l.filter(v=>!v.k),n=vol?vid.slice(0,12):kies(vid,4),s=vol?l.filter(v=>v.k).slice(0,12):kies(l.filter(v=>v.k),6),week=!vol&&n.some(v=>v.d>=g);
+ const rij=(l,k,p)=>`<div class="yrij${k?' kort':''}"${k&&l.length<6?` style="--n:${Math.max(4,l.length)}"`:''}>${l.map(v=>`<button${v.br?' class="br"':''} data-wv="${v.id}"${k?' data-kort':''}><span class="yt"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"></span><b>${esc(v.t)}</b>${k?'':`<small>${Hf(datum(isoV(new Date(v.d))))}${p?', '+klok(new Date(v.d))+' uur':''}</small>`}</button>`).join('')}</div>`;
  h.innerHTML=(straks.length?`<div class="ykop weekk"><h2>Binnenkort in première</h2></div>${rij(straks,0,1)}`:'')+`<div class="ykop weekk"><h2>${week?'Video’s van deze week':'Laatste video’s'}</h2><button class="pil" ${vol?`data-yt="${YTN}" data-n="Nieuwste video’s"`:'data-f="video"'}>Alle video’s</button></div>${n.length?rij(n):''}${s.length?`<h3 class="ykop shk">Shorts</h3>${rij(s,1)}`:''}`}
 async function kanaal(h){let k;try{k=await data('kanaal.json')}catch(e){h.innerHTML=geenNet;return}
  const pd=(await ghData('youtube')).p||{},dt=p=>pd[p[0]]||'',meer=c=>/^Meer/.test(c[0])?1:0;k=k.map(c=>[c[0],[...c[1]].sort((a,b)=>dt(b).localeCompare(dt(a)))]).sort((a,b)=>meer(a)-meer(b)||dt(b[1][0]).localeCompare(dt(a[1][0])));if(!h.isConnected)return;
