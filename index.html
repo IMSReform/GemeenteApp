@@ -24,7 +24,7 @@
 @font-face{font-family:Roboto;src:url(data/roboto.woff2) format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:Roboto;src:url(data/roboto-i.woff2) format('woff2');font-weight:100 900;font-style:italic;font-display:swap}
 :root{--blauw:#154d7d;--diep:#0b2f52;--link:#1a609b;--lucht:#e3ecf4;--mist:#f3f6f9;--wit:#fff;--inkt:#12283c;--grijs:#566b7e;--lijn:#d9e2ea;--avond:#f0ae4a;--rood:#b3362b;
---balk:rgba(255,255,255,.93);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--lees:18px;--s:1;
+--balk:rgba(255,255,255,.93);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--lees:calc(18px*var(--gr,1));--s:1;
 --ui:Roboto,system-ui,sans-serif;--boek:Roboto,system-ui,sans-serif;--naam:Agenor,Roboto,sans-serif;
 --hy:rgba(252,238,70,0.7);--vy:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M1.5 5.2C1 3.6 3 2.6 6 2.9L28 3.4C48 2.2 70 3.6 93 2.8C97.5 2.6 99.4 4.4 98.8 8.5C99.6 12.6 99.2 16 96 17C72 17.9 50 16.8 26 17.6L6 17.3C2.4 17.2 0.8 15 1.4 11.2C0.9 8.6 1.1 6.6 1.5 5.2Z' fill='rgb%28252,238,70%29' fill-opacity='0.7'/%3E%3C/svg%3E");--hg:rgba(145,250,135,0.62);--vg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M2.2 4.2C3.4 2.6 6 3.2 9 3.1C34 2.3 62 3.9 91 3C96 2.9 99 4.6 98.4 9C99.2 13 98.6 16.4 95 17.2C66 18.3 40 16.6 12 17.5C6.5 17.8 2.4 16.8 1.6 12.8C1 9.6 1.2 6 2.2 4.2Z' fill='rgb%28145,250,135%29' fill-opacity='0.62'/%3E%3C/svg%3E");--hb:rgba(130,200,255,0.62);--vb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M1.5 5.2C1 3.6 3 2.6 6 2.9L28 3.4C48 2.2 70 3.6 93 2.8C97.5 2.6 99.4 4.4 98.8 8.5C99.6 12.6 99.2 16 96 17C72 17.9 50 16.8 26 17.6L6 17.3C2.4 17.2 0.8 15 1.4 11.2C0.9 8.6 1.1 6.6 1.5 5.2Z' fill='rgb%28130,200,255%29' fill-opacity='0.62'/%3E%3C/svg%3E");--hp:rgba(250,150,235,0.62);--vp:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M2.2 4.2C3.4 2.6 6 3.2 9 3.1C34 2.3 62 3.9 91 3C96 2.9 99 4.6 98.4 9C99.2 13 98.6 16.4 95 17.2C66 18.3 40 16.6 12 17.5C6.5 17.8 2.4 16.8 1.6 12.8C1 9.6 1.2 6 2.2 4.2Z' fill='rgb%28250,150,235%29' fill-opacity='0.62'/%3E%3C/svg%3E");--hr:rgba(255,140,150,0.62);--vr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M1.5 5.2C1 3.6 3 2.6 6 2.9L28 3.4C48 2.2 70 3.6 93 2.8C97.5 2.6 99.4 4.4 98.8 8.5C99.6 12.6 99.2 16 96 17C72 17.9 50 16.8 26 17.6L6 17.3C2.4 17.2 0.8 15 1.4 11.2C0.9 8.6 1.1 6.6 1.5 5.2Z' fill='rgb%28255,140,150%29' fill-opacity='0.62'/%3E%3C/svg%3E");color-scheme:light}
 :root.donker{--link:#8fc4f0;--lucht:#17324a;--mist:#0c1a27;--wit:#122434;--inkt:#e4edf4;--grijs:#9bb0c2;--lijn:#223a4f;--balk:rgba(20,42,62,.94);--rood:#ff9a8c;
@@ -467,8 +467,9 @@ button.dtk:active .kaart{transform:translateY(3px);box-shadow:inset 0 1.5px 0 va
 .rij.feest.sabd:before{top:4px;height:50px}
 .held .vandaag>.boekje{width:30px;height:30px;flex:none;stroke:none;filter:drop-shadow(0 2px 2px rgba(5,22,40,.38))}
 @media(max-width:899px){.yrij button.br{display:none}}
-/* groot scherm: overzichten gebruiken de breedte, leestekst houdt een prettige regellengte */
-@media(min-width:1100px){:root{--br:1120px}
+/* groot scherm: overzichten gebruiken de breedte, leestekst wordt breder en de letter groeit mee */
+@media(min-width:1100px){:root{--br:1120px;--le:1000px;--gr:1.08}
+:is(#s-bijbel,#s-egw,#s-les) :is(.kop>div,.kol){max-width:var(--le)}
 .held .kol,.agkol,.mk .merk,#s-berichten .merk,#s-berichten>.kol,#s-lied .kop>div,#s-lied .zk,#s-les:has(details .rijen) :is(.kop>div,.kol){max-width:var(--br)}
 .scherm:has(.plank) :is(.kop>div,.kol){max-width:1100px}
 .rijen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}.rijen.drie{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px}
@@ -478,9 +479,15 @@ button.dtk:active .kaart{transform:translateY(3px);box-shadow:inset 0 1.5px 0 va
 .lied.lees{columns:2;column-gap:56px}.lied .cp,.lied .co{break-inside:avoid}#s-lied .duo{max-width:520px}
 .vel.vol:has(.rijen) .velkop{max-width:1040px}.vel.vol:has(.rijen) .vellijf>*{max-width:1000px}
 }
-@media(min-width:1460px){:root{--br:1400px}
+@media(min-width:1460px){:root{--br:1400px;--le:1200px;--gr:1.17}
 .mnden:has(.mnd+.mnd){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;align-items:start}.agkol{grid-template-columns:350px 1fr;gap:0 64px}
 .hdag{grid-template-columns:minmax(0,1fr) 350px}.hdag .kaart q{font-size:23px}}
+/* jouw eigen beurt: wit op het groen van de gemeente (#83A371) */
+.jij{background:#83a371;color:#fff;padding:4px 12px;border-radius:12px;font-size:calc(15px*var(--s))}
+.taken tr.ik td{color:#4c6b3c}.donker .taken tr.ik td{color:#a9c69a}
+/* plaats in het rooster: tik voor het adres */
+.loc{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--link);margin:-9px -8px;padding:9px 8px;border-radius:10px}.loc svg{width:16px;height:16px;flex:none;opacity:.75}.loc:active{background:var(--lucht)}.taken tr.ik .loc{color:inherit}
+.adr+.adr{margin-top:22px;padding-top:18px;border-top:1px solid var(--lijn)}.adr h3{font-size:18px;margin:4px 0}.adr p{line-height:1.5}.adr .uitleg{margin-top:8px}.adr .knop{text-decoration:none}
 </style>
 </head>
 <body>
@@ -516,7 +523,7 @@ function nuBewaren(){clearTimeout(svT);try{localStorage.setItem('gemeente',JSON.
 const S=(k,d)=>D[k]===undefined?d:D[k],zet=(k,v)=>{D[k]=v;bewaar()};
 addEventListener('pagehide',nuBewaren);document.addEventListener('visibilitychange',()=>{if(document.hidden)nuBewaren()});
 let mT;function meld(t,knop,fn){const m=$('#meld');m.innerHTML=`<span>${esc(t)}</span>`;if(knop){const b=document.createElement('button');b.textContent=knop;b.onclick=()=>{m.classList.remove('aan');fn()};m.append(b)}m.classList.add('aan');clearTimeout(mT);mT=setTimeout(()=>m.classList.remove('aan'),knop?6000:2600)}
-const J={},GD=window.GD=window.GD||{},DV='v35';
+const J={},GD=window.GD=window.GD||{},DV='v40';
 function script(u){return new Promise((g,f)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();g()};s.onerror=()=>{s.remove();f(new Error(u))};document.head.append(s)})}
 function data(u){const k=u.replace(/\.json$/,'');return J[k]||(J[k]=(GD[k]?Promise.resolve():script('data/'+k+'.js?'+DV).catch(()=>script('data/'+k+'.js'))).then(()=>{if(!GD[k])throw 0;return GD[k]}).catch(e=>{delete J[k];throw e}))}
 const geenNet='<div class="leeg"><b>Dit kon niet geladen worden</b>Controleer je internetverbinding en probeer het opnieuw.</div>';
@@ -787,7 +794,12 @@ const huidigeLes=()=>{if(!LI)return null;const t=isoV(new Date());let b=null;LI.
 const sabD=x=>vIso(x.datum).getDay()===6?'sabd ':'';
 function regel(x,i){if(x.soort==='feestdag'||x.soort==='verjaardag')return`<div class="rij feest ${sabD(x)}${x.soort==='verjaardag'?'jarig':''}"><span class="dag"><b>${vIso(x.datum).getDate()}</b><small>${DAG[vIso(x.datum).getDay()].slice(0,vIso(x.datum).getDay()===6?3:2)}</small></span><span><h3>${x.soort==='verjaardag'?ic('taart'):''}${esc(x.titel)}</h3></span></div>`;const mg=x.taken.find(t=>t[0]===mijnG()),d=vIso(x.datum),mij=x.taken.filter(t=>ikBen(t[1])).map(t=>t[0]);
  return`<button class="rij ${sabD(x)}${x.soort==='les'?'les':''}" data-i="${i}"><span class="dag"><b>${d.getDate()}</b><small>${d.getDay()===6?'sab':DAG[d.getDay()].slice(0,2)}</small></span><span><h3>${esc(x.titel)}${vbl(x)}</h3>${x.soort==='les'?'':tijden(x)?`<p>${esc(tijden(x))}</p>`:''}${afil==='rooster'?roosterTabel(x.taken):(mg?`<p><b>${esc(mg[0])}:</b> ${esc(mg[1]||'nog open')}</p>`:x.soort==='dienst'&&x.taken.length?'<p>Bekijk wie waar is</p>':'')+(mij.length?`<span class="jij">Ingeroosterd: ${esc(mij.join(', '))}</span>`:'')}</span></button>`}
-const roosterTabel=t=>t.length?`<table class="taken">${[...t].sort((a,b)=>(b[0]===mijnG())-(a[0]===mijnG())).map(r=>`<tr class="${ikBen(r[1])?'ik ':''}${r[0]===mijnG()?'mijn':''}"><td>${esc(r[0])}</td><td>${esc(r[1]||'Nog open')}</td></tr>`).join('')}</table>`:'';
+const roosterTabel=t=>t.length?`<table class="taken">${[...t].sort((a,b)=>(b[0]===mijnG())-(a[0]===mijnG())).map(r=>`<tr class="${ikBen(r[1])?'ik ':''}${r[0]===mijnG()?'mijn':''}"><td>${locVan(r[0]).length?`<span class="loc" role="button" tabindex="0" data-loc="${esc(r[0])}" data-wie="${esc(r[1]||'')}">${esc(r[0])}${ic('speld')}</span>`:esc(r[0])}</td><td>${esc(r[1]||'Nog open')}</td></tr>`).join('')}</table>`:'';
+/* adres bij een naam uit het rooster: eerst op plaats, anders op het adres zelf (Lede (B) = de groep in Aalst) */
+function locVan(n){const w=String(n).replace(/\(.*?\)/g,'').trim();if(!w)return[];const r=new RegExp('(^|[^\\p{L}])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\p{L}])','iu'),l=inhoud().locaties||[],p=l.filter(x=>r.test(x.plaats));return p.length?p:l.filter(x=>r.test(x.adres))}
+function locatie(n,wie){const l=locVan(n);if(!l.length)return;const q=x=>encodeURIComponent(x.adres),ap=/iPhone|iPad|Macintosh/.test(navigator.userAgent);
+ vel({titel:esc(n),lijf:(wie?`<p class="uitleg">Rooster: ${esc(wie)}</p>`:'')+(l.length>1?`<p class="uitleg">Er zijn twee adressen bekend. Kijk bij de uitleg welk adres nu geldt.</p>`:'')+l.map(x=>`<div class="adr"><h3>${esc(x.naam)}</h3><p>${esc(x.adres).replace(/, /g,'<br>')}</p>${x.info?`<p class="uitleg">${esc(x.info)}</p>`:''}<div class="knoppen"><a class="knop" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${q(x)}">${ic('speld')}Navigeren</a>${ap?`<a class="knop licht" target="_blank" rel="noopener" href="https://maps.apple.com/?daddr=${q(x)}">Apple Kaarten</a>`:''}</div></div>`).join('')})}
+document.addEventListener('keydown',e=>{const x=e.target.closest&&e.target.closest('[data-loc]');if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();locatie(x.dataset.loc,x.dataset.wie)}});
 let AI=[];const MEER=new Set();
 /* het lesboekje met diepte: licht op de bovenrand, vouw in het midden, dikte onderaan */
 const BOEKJE=`<svg viewBox="0 0 24 24" class="boekje" aria-hidden="true"><defs><linearGradient id="bkl" x1="0" x2="1" y1="0" y2=".25"><stop offset="0" stop-color="#ffcf83"/><stop offset=".62" stop-color="#f4b04c"/><stop offset="1" stop-color="#d98a2b"/></linearGradient><linearGradient id="bkr" x1="0" x2="1" y1="0" y2=".25"><stop offset="0" stop-color="#ffd896"/><stop offset=".3" stop-color="#f7b858"/><stop offset="1" stop-color="#e79a38"/></linearGradient></defs><path style="fill:#a85c14" d="M1.6 6.2 12 8l10.400-1.800v13.900c-4.100-.5-7.900 0-10.400 1.900-2.500-1.900-6.300-2.400-10.400-1.900z"/><path style="fill:url(#bkl)" d="M12 6.300C9.500 4.500 5.700 4 1.600 4.500v14.100c4.100-.5 7.900 0 10.400 1.900z"/><path style="fill:url(#bkr)" d="M12 6.300c2.500-1.800 6.300-2.300 10.400-1.800v14.100c-4.100-.5-7.900 0-10.400 1.900z"/><path style="fill:#fff3d9" d="M1.600 4.500C5.700 4 9.500 4.500 12 6.300c2.500-1.800 6.300-2.300 10.400-1.800v.75c-4.100-.5-7.900 0-10.400 1.850-2.500-1.850-6.300-2.350-10.400-1.850z"/><path style="fill:#fff3d9" opacity=".75" d="M1.600 4.500l.7-.05v14.080l-.7.070z"/><path style="fill:#a85c14" opacity=".45" d="M1.600 18.050c4.100-.5 7.900 0 10.400 1.900 2.500-1.900 6.300-2.400 10.400-1.900v.55c-4.100-.5-7.900 0-10.400 1.900-2.500-1.900-6.300-2.400-10.400-1.900z"/></svg>`;
@@ -816,14 +828,14 @@ function tekenAgenda(alleen){
 let WD=null;const wijdKlaar=()=>data('ssl/wijding-2027h1.json').then(w=>WD=w);
 const wTegel=iso=>WD&&WD[iso]?`<button class="wtegel" data-wd="${iso}">${ic('zon')}<b>Wijding</b></button>`:'';
 function naarRooster(){spring('agenda',()=>{afil='rooster';adag=null;amaand=null;tekenAgenda(true);const s=scherm('agenda');s.scrollTop=$('.held',s).offsetHeight})}
-function agendaKlik(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+function agendaKlik(e){const lo=e.target.closest('[data-loc]');if(lo)return locatie(lo.dataset.loc,lo.dataset.wie);const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.f){afil=d.f;tekenAgenda(true);const s=scherm('agenda');s.scrollTop=Math.min(s.scrollTop,$('.held',s).offsetHeight)}else if(d.meer){MEER.add(d.meer);tekenAgenda(true)}else if(d.wd)wijding(d.wd,b);else if(d.dag){adag=adag===d.dag?null:d.dag;tekenAgenda(true)}else if(d.i)opentItem(AI[+d.i]);
  else if(d.a==='vorige'||d.a==='volgende'){const n=new Date(),m=amaand||new Date(n.getFullYear(),n.getMonth(),1);amaand=new Date(m.getFullYear(),m.getMonth()+(d.a==='vorige'?-1:1),1);if(amaand.getMonth()===n.getMonth()&&amaand.getFullYear()===n.getFullYear())amaand=null;adag=null;tekenAgenda(true)}
  else if(d.a==='kal'){zet('kal',S('kal')?0:1);if(!S('kal')){amaand=null;adag=null}tekenAgenda(true)}else if(d.a==='dt')dagtekstPop();else if(d.a==='dagweg'){adag=null;tekenAgenda(true)}else if(d.a==='tipweg'){zet('tipweg',1);tekenAgenda(true)}else if(d.a==='beheer')beheer();
  else if(d.a==='les'){const h=huidigeLes();start.les=1;ga('les');les(h.p,h.n,false,new Date().getDay())}}
 function opentItem(x){if(x.soort==='les'){spring('les',()=>les(x.p,x.n));return}
  const o=vel({titel:esc(x.titel)+vbl(x),lijf:`<p><b>${Hf(datum(x.datum,1))}</b></p><p>${esc(tijden(x))}</p>${roosterTabel(x.taken)}<div class="opmaak" style="margin-top:14px">${opmaak(x.tekst)}</div>${x.wie?`<p class="uitleg">Verantwoordelijk: ${esc(x.wie)}</p>`:''}<div class="knoppen"><button class="knop" data-ics>${ic('agenda')}Zet in mijn agenda</button><button class="knop licht" data-d>${ic('deel')}Delen</button></div>`});
- $('[data-ics]',o.e).onclick=()=>ics(x);$('[data-d]',o.e).onclick=()=>deel(x.titel,[x.titel,Hf(datum(x.datum,1))+(x.tijd?' om '+x.tijd:''),x.plaats].filter(Boolean).join('\n'),location.origin+location.pathname)}
+ o.lijf.addEventListener('click',e=>{const lo=e.target.closest('[data-loc]');if(lo)locatie(lo.dataset.loc,lo.dataset.wie)});$('[data-ics]',o.e).onclick=()=>ics(x);$('[data-d]',o.e).onclick=()=>deel(x.titel,[x.titel,Hf(datum(x.datum,1))+(x.tijd?' om '+x.tijd:''),x.plaats].filter(Boolean).join('\n'),location.origin+location.pathname)}
 function ics(x){const q=s=>String(s||'').replace(/\\/g,'\\\\').replace(/([,;])/g,'\\$1').replace(/\n/g,'\\n'),d=x.datum.replace(/-/g,''),t=s=>s.replace(':','').padStart(4,'0')+'00';
  let dt;if(x.tijd){const e=x.eind||(()=>{const[u,m]=x.tijd.split(':').map(Number);return String(Math.min(23,u+1)).padStart(2,'0')+':'+String(m).padStart(2,'0')})();dt=`DTSTART;TZID=Europe/Amsterdam:${d}T${t(x.tijd)}\r\nDTEND;TZID=Europe/Amsterdam:${d}T${t(e)}`}else dt=`DTSTART;VALUE=DATE:${d}\r\nDTEND;VALUE=DATE:${isoV(plusD(vIso(x.tm||x.datum),1)).replace(/-/g,'')}`;
  const s=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//ZDA Reformatie//NL\r\nBEGIN:VEVENT\r\nUID:${x.id}-${d}@gemeente\r\nDTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,'')}\r\n${dt}\r\nSUMMARY:${q(x.titel)}\r\nLOCATION:${q(x.plaats)}\r\nDESCRIPTION:${q(kaal(x.tekst))}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
@@ -1346,7 +1358,7 @@ function zoeken(){const plek=tab==='egw'?'boeken':tab==='les'?'lessen':tab==='bi
 function pas(){const t=S('thema','auto'),d=t==='donker'||(t==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.classList.toggle('donker',d);maat(S('letter',18));$('meta[name=theme-color]').content=d?'#0c1a27':'#154d7d'}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',pas);
 /* lettergrootte met twee vingers, overal; de regel onder je vingers blijft op zijn plek */
-const MIN=13,MAX=40;function maat(v){const r=document.documentElement.style;r.setProperty('--lees',v+'px');r.setProperty('--s',(1+(v/18-1)*.6).toFixed(3))}
+const MIN=13,MAX=40;function maat(v){const r=document.documentElement.style;r.setProperty('--lees',`calc(${v}px*var(--gr,1))`);r.setProperty('--s',(1+(v/18-1)*.6).toFixed(3))}
 (()=>{let g=null,raf=0;const afst=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  function begin(x,y){const p=document.elementFromPoint(x,y),rol=p&&p.closest('.vellijf,.scherm');if(!rol)return null;const a=p.closest('.vs,.al,.cp,.co,.blok,.rij,.lrij,.kr,.bericht,.opmaak>*,.oitem,.planrij,.lees,h1,h2,h3,p');const m=S('letter',18);return{m,nu:m,rol,a:a&&rol.contains(a)?a:null,top:a?a.getBoundingClientRect().top:0,h:a?a.getBoundingClientRect().height:0,y}}
  function zetM(v){v=Math.round(Math.max(MIN,Math.min(MAX,v))*4)/4;if(!g||v===g.nu)return;g.nu=v;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(!g)return;maat(g.nu);if(g.a&&g.a.isConnected){const b=g.a.getBoundingClientRect(),d=g.h?(g.y-g.top)/g.h:0;g.rol.scrollTop+=b.top+b.height*d-g.y}})}
