@@ -354,12 +354,10 @@ textarea{min-height:130px;resize:vertical;font-family:var(--boek);line-height:1.
 .opmaak .foto{margin:6px 0 20px}
 .rij.feest{padding:9px 0}.rij.feest h3{font-weight:400;color:var(--grijs);font-size:16px}.rij.feest .dag b{font-size:19px;color:var(--grijs)}
 .taken tr.mijn td{background:var(--lucht);font-weight:700;color:var(--inkt)}.taken tr.mijn td:first-child{border-radius:10px 0 0 10px;padding-left:10px}.taken tr.mijn td:last-child{border-radius:0 10px 10px 0}.taken tr.ik td{color:var(--link)}
-/* dagtekst: een dik papieren kaartje boven op een stapeltje, met een oranje lipje om het te pakken */
-.dtk{--pap:#f7f5ee;--plicht:#fff;--pdon:rgba(74,66,44,.34);display:block;position:relative;z-index:0;isolation:isolate;width:100%;text-align:left;color:#173f63}
-.donker .dtk{--pap:#e6e2d6;--plicht:#fbf8ee}
-.dtk:before,.dtk:after{content:"";position:absolute;z-index:-1;left:10px;right:10px;bottom:-5px;height:40px;border-radius:14px;background:color-mix(in srgb,var(--pap) 86%,#3c5166);box-shadow:0 1px 2px rgba(5,22,40,.3)}
-.dtk:after{z-index:-2;left:20px;right:20px;bottom:-10px;background:color-mix(in srgb,var(--pap) 70%,#3c5166)}
-.kaart{display:flex;flex-direction:column;position:relative;height:100%;box-sizing:border-box;padding:20px 22px 18px;border-radius:14px;background:linear-gradient(158deg,color-mix(in srgb,var(--pap) 40%,var(--plicht)),var(--pap) 46%,color-mix(in srgb,var(--pap) 94%,#8a7d58));box-shadow:inset 0 1.5px 0 var(--plicht),inset 1.5px 0 0 var(--plicht),inset 0 -2px 0 var(--pdon),inset -1.5px 0 0 rgba(74,66,44,.16),0 2px 3px rgba(5,22,40,.28),0 12px 24px rgba(5,22,40,.26);transition:transform .16s,box-shadow .16s}
+/* dagtekst: één dik papieren kaartje, met een oranje lipje om het te pakken */
+.dtk{--pap:#f7f5ee;--zij:#c9c3b1;--plicht:#fff;--pdon:rgba(74,66,44,.34);display:block;position:relative;z-index:0;isolation:isolate;width:100%;text-align:left;color:#173f63}
+.donker .dtk{--pap:#e6e2d6;--zij:#aaa38f;--plicht:#fbf8ee}
+.kaart{display:flex;flex-direction:column;position:relative;height:100%;box-sizing:border-box;padding:20px 22px 18px;border-radius:14px;background:linear-gradient(158deg,color-mix(in srgb,var(--pap) 40%,var(--plicht)),var(--pap) 46%,color-mix(in srgb,var(--pap) 94%,#8a7d58));box-shadow:inset 0 1.5px 0 var(--plicht),inset 1.5px 0 0 var(--plicht),inset 0 -1px 0 rgba(74,66,44,.2),inset -1.5px 0 0 rgba(74,66,44,.16),0 3px 0 var(--zij),0 5px 5px rgba(5,22,40,.3),0 14px 26px rgba(5,22,40,.28);transition:transform .16s,box-shadow .16s}
 .lip{position:absolute;left:22px;bottom:calc(100% - 1.5px);display:flex;align-items:center;height:26px;padding:0 15px;border-radius:9px 9px 0 0;font-size:13.5px;font-weight:700;line-height:1;color:#3a1c02;background:linear-gradient(180deg,#ffc56f,#f0a043);box-shadow:inset 0 1.5px 0 rgba(255,238,205,.85),inset 1px 0 0 rgba(255,238,205,.5),inset -1px 0 0 rgba(120,60,0,.22),0 -2px 6px rgba(5,22,40,.18)}
 .kaart q{quotes:none;font:500 17px/1.5 var(--boek);text-shadow:0 1px 0 var(--plicht);text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .kaart small{margin-top:auto;padding-top:7px;font-size:14.5px;color:#4d6478}
@@ -467,7 +465,7 @@ button.dtk:active .kaart{transform:translateY(3px);box-shadow:inset 0 1.5px 0 va
 .rij.sabd{position:relative;isolation:isolate}.rij.sabd:before{content:"";position:absolute;z-index:-1;left:0;width:54px;top:8px;height:58px;border-radius:13px;background:#f6d9ac}.rij.sabd .dag b,.rij.sabd .dag small{color:#6d3a06}
 .donker .rij.sabd:before{background:#4a3517}.donker .rij.sabd .dag b,.donker .rij.sabd .dag small{color:#ffcf8c}
 .rij.feest.sabd:before{top:4px;height:50px}
-.held .vandaag>svg:first-child{color:var(--avond)}
+.held .vandaag>.boekje{width:30px;height:30px;flex:none;stroke:none;filter:drop-shadow(0 2px 2px rgba(5,22,40,.38))}
 </style>
 </head>
 <body>
@@ -503,7 +501,7 @@ function nuBewaren(){clearTimeout(svT);try{localStorage.setItem('gemeente',JSON.
 const S=(k,d)=>D[k]===undefined?d:D[k],zet=(k,v)=>{D[k]=v;bewaar()};
 addEventListener('pagehide',nuBewaren);document.addEventListener('visibilitychange',()=>{if(document.hidden)nuBewaren()});
 let mT;function meld(t,knop,fn){const m=$('#meld');m.innerHTML=`<span>${esc(t)}</span>`;if(knop){const b=document.createElement('button');b.textContent=knop;b.onclick=()=>{m.classList.remove('aan');fn()};m.append(b)}m.classList.add('aan');clearTimeout(mT);mT=setTimeout(()=>m.classList.remove('aan'),knop?6000:2600)}
-const J={},GD=window.GD=window.GD||{},DV='v31';
+const J={},GD=window.GD=window.GD||{},DV='v33';
 function script(u){return new Promise((g,f)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();g()};s.onerror=()=>{s.remove();f(new Error(u))};document.head.append(s)})}
 function data(u){const k=u.replace(/\.json$/,'');return J[k]||(J[k]=(GD[k]?Promise.resolve():script('data/'+k+'.js?'+DV).catch(()=>script('data/'+k+'.js'))).then(()=>{if(!GD[k])throw 0;return GD[k]}).catch(e=>{delete J[k];throw e}))}
 const geenNet='<div class="leeg"><b>Dit kon niet geladen worden</b>Controleer je internetverbinding en probeer het opnieuw.</div>';
@@ -776,6 +774,8 @@ function regel(x,i){if(x.soort==='feestdag'||x.soort==='verjaardag')return`<div 
  return`<button class="rij ${sabD(x)}${x.soort==='les'?'les':''}" data-i="${i}"><span class="dag"><b>${d.getDate()}</b><small>${d.getDay()===6?'sab':DAG[d.getDay()].slice(0,2)}</small></span><span><h3>${esc(x.titel)}${vbl(x)}</h3>${x.soort==='les'?'':tijden(x)?`<p>${esc(tijden(x))}</p>`:''}${afil==='rooster'?roosterTabel(x.taken):(mg?`<p><b>${esc(mg[0])}:</b> ${esc(mg[1]||'nog open')}</p>`:x.soort==='dienst'&&x.taken.length?'<p>Bekijk wie waar is</p>':'')+(mij.length?`<span class="jij">Ingeroosterd: ${esc(mij.join(', '))}</span>`:'')}</span></button>`}
 const roosterTabel=t=>t.length?`<table class="taken">${[...t].sort((a,b)=>(b[0]===mijnG())-(a[0]===mijnG())).map(r=>`<tr class="${ikBen(r[1])?'ik ':''}${r[0]===mijnG()?'mijn':''}"><td>${esc(r[0])}</td><td>${esc(r[1]||'Nog open')}</td></tr>`).join('')}</table>`:'';
 let AI=[];const MEER=new Set();
+/* het lesboekje met diepte: licht op de bovenrand, vouw in het midden, dikte onderaan */
+const BOEKJE=`<svg viewBox="0 0 24 24" class="boekje" aria-hidden="true"><defs><linearGradient id="bkl" x1="0" x2="1" y1="0" y2=".25"><stop offset="0" stop-color="#ffcf83"/><stop offset=".62" stop-color="#f4b04c"/><stop offset="1" stop-color="#d98a2b"/></linearGradient><linearGradient id="bkr" x1="0" x2="1" y1="0" y2=".25"><stop offset="0" stop-color="#ffd896"/><stop offset=".3" stop-color="#f7b858"/><stop offset="1" stop-color="#e79a38"/></linearGradient></defs><path style="fill:#a85c14" d="M1.6 6.2 12 8l10.400-1.800v13.900c-4.100-.5-7.900 0-10.400 1.900-2.500-1.900-6.300-2.400-10.400-1.900z"/><path style="fill:url(#bkl)" d="M12 6.300C9.500 4.500 5.700 4 1.600 4.500v14.100c4.100-.5 7.900 0 10.400 1.900z"/><path style="fill:url(#bkr)" d="M12 6.300c2.500-1.800 6.300-2.300 10.400-1.800v14.100c-4.100-.5-7.900 0-10.400 1.900z"/><path style="fill:#fff3d9" d="M1.600 4.500C5.700 4 9.500 4.500 12 6.300c2.500-1.800 6.300-2.300 10.400-1.800v.75c-4.100-.5-7.900 0-10.400 1.850-2.500-1.850-6.300-2.350-10.400-1.850z"/><path style="fill:#fff3d9" opacity=".75" d="M1.600 4.500l.7-.05v14.080l-.7.070z"/><path style="fill:#a85c14" opacity=".45" d="M1.600 18.050c4.100-.5 7.900 0 10.400 1.900 2.500-1.900 6.300-2.400 10.400-1.900v.55c-4.100-.5-7.900 0-10.400 1.900-2.500-1.900-6.300-2.400-10.400-1.900z"/></svg>`;
 const merkkop=()=>`<header class="mk"><div class="merk">${LOGO}<span>ZDA Reformatie</span>${knopZ}${knopL}${knopI}</div></header>`;
 /* lijst=true: alleen het deel onder de blauwe kop vernieuwen, zodat er niets verspringt */
 function tekenAgenda(alleen){
@@ -792,7 +792,7 @@ function tekenAgenda(alleen){
  const w=DAG[nu.getDay()];
  const installeer=!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches&&matchMedia('(pointer:coarse)').matches&&!S('tipweg');
  const vak=$('.agkol',scherm('agenda')),deel=!!(alleen&&vak),ch=deel?$('.chips',vak).scrollLeft:0,html=(deel?'':merkkop()+`<div class="held"><div class="kol">${weekboog()}
- <div class="hdag"><div class="hrij">${WD?wTegel(t0):'<span data-wt hidden></span>'}${hl?`<button class="vandaag" data-a="les">${ic('les')}<span><b>${esc(hl.titel)}</b><small>Les ${hl.n}, lees het deel van ${w}</small></span>${ic('verder')}</button>`:''}</div><div data-dt></div></div></div></div>`)+`<div class="kol agkol"><div class="chips"><button class="chip kalk ${S('kal')?'aan':''}" data-a="kal" aria-pressed="${!!S('kal')}" aria-label="Maandkalender">${ic('agenda')}</button>${[['alles','Alles'],['rooster','Rooster'],['activiteit','Activiteiten'],['vergadering','Vergaderingen'],['verjaardag','Verjaardagen']].map(c=>`<button class="chip ${afil===c[0]?'aan':''}" aria-pressed="${afil===c[0]}" data-f="${c[0]}">${c[1]}</button>`).join('')}</div>
+ <div class="hdag"><div class="hrij">${WD?wTegel(t0):'<span data-wt hidden></span>'}${hl?`<button class="vandaag" data-a="les">${BOEKJE}<span><b>Les ${hl.n}: ${esc(hl.titel)}</b><small>Bestudeer het deel van ${w}</small></span>${ic('verder')}</button>`:''}</div><div data-dt></div></div></div></div>`)+`<div class="kol agkol"><div class="chips"><button class="chip kalk ${S('kal')?'aan':''}" data-a="kal" aria-pressed="${!!S('kal')}" aria-label="Maandkalender">${ic('agenda')}</button>${[['alles','Alles'],['rooster','Rooster'],['activiteit','Activiteiten'],['vergadering','Vergaderingen'],['verjaardag','Verjaardagen']].map(c=>`<button class="chip ${afil===c[0]?'aan':''}" aria-pressed="${afil===c[0]}" data-f="${c[0]}">${c[1]}</button>`).join('')}</div>
  <div class="links">${concept()?`<div class="tip"><span>Je bekijkt je concept. De gemeente ziet dit pas na publiceren.</span><button class="pil" data-a="beheer">Beheer</button></div>`:''}${installeer?`<div class="tip"><span><b>Zet de app op je beginscherm.</b> Tik in je browser op Deel of Menu en kies Zet op beginscherm.</span><button class="rond" data-a="tipweg" aria-label="Sluiten">${ic('x')}</button></div>`:''}
  <div class="kal ${S('kal')?'aan':''}"><div class="maandkop"><h2>${MND[m.getMonth()]} ${m.getFullYear()}</h2><button class="rond" data-a="vorige" aria-label="Vorige maand">${ic('terug')}</button><button class="rond" data-a="volgende" aria-label="Volgende maand">${ic('verder')}</button></div><div class="rooster">${g}</div></div></div><div>${lijst}</div></div>`;
  if(deel){vak.outerHTML=html;$('.agkol .chips',scherm('agenda')).scrollLeft=ch;scherm('agenda').scrollTop=sc;return}
