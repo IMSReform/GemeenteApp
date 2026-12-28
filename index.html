@@ -467,6 +467,20 @@ button.dtk:active .kaart{transform:translateY(3px);box-shadow:inset 0 1.5px 0 va
 .rij.feest.sabd:before{top:4px;height:50px}
 .held .vandaag>.boekje{width:30px;height:30px;flex:none;stroke:none;filter:drop-shadow(0 2px 2px rgba(5,22,40,.38))}
 @media(max-width:899px){.yrij button.br{display:none}}
+/* groot scherm: overzichten gebruiken de breedte, leestekst houdt een prettige regellengte */
+@media(min-width:1100px){:root{--br:1120px}
+.held .kol,.agkol,.mk .merk,#s-berichten .merk,#s-berichten>.kol,#s-lied .kop>div,#s-lied .zk,#s-les:has(details .rijen) :is(.kop>div,.kol){max-width:var(--br)}
+.scherm:has(.plank) :is(.kop>div,.kol){max-width:1100px}
+.rijen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}.rijen.drie{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px}
+.kaarten{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.kaarten>.flits:first-child:nth-last-child(odd){grid-column:1/-1}.kaarten .flits{min-height:250px}
+.yrij{gap:24px 20px}.yrij.kort[style] button{flex-direction:row;gap:14px;align-items:center}.yrij.kort[style] .yt{flex:0 0 46%;max-width:150px}.yrij.kort[style] b{flex:1;min-width:0;font-size:15px;-webkit-line-clamp:6;overflow-wrap:anywhere;hyphens:auto}
+.plank{gap:30px 28px;padding:20px 0}.band i{font-size:18px}
+.lied.lees{columns:2;column-gap:56px}.lied .cp,.lied .co{break-inside:avoid}#s-lied .duo{max-width:520px}
+.vel.vol:has(.rijen) .velkop{max-width:1040px}.vel.vol:has(.rijen) .vellijf>*{max-width:1000px}
+}
+@media(min-width:1460px){:root{--br:1400px}
+.mnden:has(.mnd+.mnd){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;align-items:start}.agkol{grid-template-columns:350px 1fr;gap:0 64px}
+.hdag{grid-template-columns:minmax(0,1fr) 350px}.hdag .kaart q{font-size:23px}}
 </style>
 </head>
 <body>
@@ -502,7 +516,7 @@ function nuBewaren(){clearTimeout(svT);try{localStorage.setItem('gemeente',JSON.
 const S=(k,d)=>D[k]===undefined?d:D[k],zet=(k,v)=>{D[k]=v;bewaar()};
 addEventListener('pagehide',nuBewaren);document.addEventListener('visibilitychange',()=>{if(document.hidden)nuBewaren()});
 let mT;function meld(t,knop,fn){const m=$('#meld');m.innerHTML=`<span>${esc(t)}</span>`;if(knop){const b=document.createElement('button');b.textContent=knop;b.onclick=()=>{m.classList.remove('aan');fn()};m.append(b)}m.classList.add('aan');clearTimeout(mT);mT=setTimeout(()=>m.classList.remove('aan'),knop?6000:2600)}
-const J={},GD=window.GD=window.GD||{},DV='v34';
+const J={},GD=window.GD=window.GD||{},DV='v35';
 function script(u){return new Promise((g,f)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();g()};s.onerror=()=>{s.remove();f(new Error(u))};document.head.append(s)})}
 function data(u){const k=u.replace(/\.json$/,'');return J[k]||(J[k]=(GD[k]?Promise.resolve():script('data/'+k+'.js?'+DV).catch(()=>script('data/'+k+'.js'))).then(()=>{if(!GD[k])throw 0;return GD[k]}).catch(e=>{delete J[k];throw e}))}
 const geenNet='<div class="leeg"><b>Dit kon niet geladen worden</b>Controleer je internetverbinding en probeer het opnieuw.</div>';
@@ -784,7 +798,7 @@ function tekenAgenda(alleen){
  const m0=isoV(m),m1=isoV(new Date(m.getFullYear(),m.getMonth()+1,0)),inM=items(m0,m1).filter(past);
  AI=(adag?inM.filter(x=>x.datum===adag||(x.tm&&x.datum<=adag&&x.tm>=adag)):amaand?inM:items(t0,isoV(plusD(nu,afil==='verjaardag'?364:63))).filter(past));
  let lijst='';if(adag)lijst=AI.map(regel).join('');else{const g=new Map();AI.forEach((x,i)=>{const k=x.datum.slice(0,7);g.set(k,(g.get(k)||[]).concat([[x,i]]))});
-  g.forEach((l,k)=>{const n=MEER.has(k)?l.length:5;lijst+=`<div class="maandkop"><h2>${MND[+k.slice(5)-1]} ${k.slice(0,4)}</h2></div><div>${l.slice(0,n).map(x=>regel(...x)).join('')}${l.length>n?`<button class="pil meerk" data-meer="${k}">Toon meer (${l.length-n})</button>`:''}</div>`})}
+  g.forEach((l,k)=>{const n=MEER.has(k)?l.length:5;lijst+=`<section class="mnd"><div class="maandkop"><h2>${MND[+k.slice(5)-1]} ${k.slice(0,4)}</h2></div><div>${l.slice(0,n).map(x=>regel(...x)).join('')}${l.length>n?`<button class="pil meerk" data-meer="${k}">Toon meer (${l.length-n})</button>`:''}</div></section>`})}
  if(adag)lijst=`<div class="maandkop"><h2>${datum(adag)}</h2><button class="pil" data-a="dagweg">Alle dagen</button></div>`+lijst;
  if(!AI.length)lijst+=`<div class="leeg"><b>Niets gepland</b>${afil==='alles'?'Kies een andere maand of dag.':'Kies een ander filter of een andere maand.'}</div>`;
  const eerste=new Date(m.getFullYear(),m.getMonth(),1).getDay(),n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
@@ -795,7 +809,7 @@ function tekenAgenda(alleen){
  const vak=$('.agkol',scherm('agenda')),deel=!!(alleen&&vak),ch=deel?$('.chips',vak).scrollLeft:0,html=(deel?'':merkkop()+`<div class="held"><div class="kol">${weekboog()}
  <div class="hdag"><div class="hrij">${WD?wTegel(t0):'<span data-wt hidden></span>'}${hl?`<button class="vandaag" data-a="les">${BOEKJE}<span><b>Les ${hl.n}: ${esc(hl.titel)}</b><small>Bestudeer het deel van ${w}</small></span>${ic('verder')}</button>`:''}</div><div data-dt></div></div></div></div>`)+`<div class="kol agkol"><div class="chips"><button class="chip kalk ${S('kal')?'aan':''}" data-a="kal" aria-pressed="${!!S('kal')}" aria-label="Maandkalender">${ic('agenda')}</button>${[['alles','Alles'],['rooster','Rooster'],['activiteit','Activiteiten'],['vergadering','Vergaderingen'],['verjaardag','Verjaardagen']].map(c=>`<button class="chip ${afil===c[0]?'aan':''}" aria-pressed="${afil===c[0]}" data-f="${c[0]}">${c[1]}</button>`).join('')}</div>
  <div class="links">${concept()?`<div class="tip"><span>Je bekijkt je concept. De gemeente ziet dit pas na publiceren.</span><button class="pil" data-a="beheer">Beheer</button></div>`:''}${installeer?`<div class="tip"><span><b>Zet de app op je beginscherm.</b> Tik in je browser op Deel of Menu en kies Zet op beginscherm.</span><button class="rond" data-a="tipweg" aria-label="Sluiten">${ic('x')}</button></div>`:''}
- <div class="kal ${S('kal')?'aan':''}"><div class="maandkop"><h2>${MND[m.getMonth()]} ${m.getFullYear()}</h2><button class="rond" data-a="vorige" aria-label="Vorige maand">${ic('terug')}</button><button class="rond" data-a="volgende" aria-label="Volgende maand">${ic('verder')}</button></div><div class="rooster">${g}</div></div></div><div>${lijst}</div></div>`;
+ <div class="kal ${S('kal')?'aan':''}"><div class="maandkop"><h2>${MND[m.getMonth()]} ${m.getFullYear()}</h2><button class="rond" data-a="vorige" aria-label="Vorige maand">${ic('terug')}</button><button class="rond" data-a="volgende" aria-label="Volgende maand">${ic('verder')}</button></div><div class="rooster">${g}</div></div></div><div class="mnden">${lijst}</div></div>`;
  if(deel){vak.outerHTML=html;$('.agkol .chips',scherm('agenda')).scrollLeft=ch;scherm('agenda').scrollTop=sc;return}
  scherm('agenda').innerHTML=html;scherm('agenda').scrollTop=sc;dagKaart();if(!WD)wijdKlaar().then(()=>{const e=$('[data-wt]',scherm('agenda'));if(e)e.outerHTML=wTegel(isoV(new Date()))},()=>{})}
 /* wijding van vandaag naast de les */
@@ -825,7 +839,7 @@ function tekenBerichten(){const l=zichtbaar(),t=bfil==='alles'?l:l.filter(b=>b.s
  const kaart=b=>{const f=b.foto||(b.soort==='video'&&ytId(b.video)?'https://i.ytimg.com/vi/'+ytId(b.video)+'/hqdefault.jpg':''),z=!gelezen()[b.id];return`<button class="flits ${f?'foto':''}"${f?bg(f):''} data-b="${esc(b.id)}">${LOGO}<div><em>${z?'<i class="punt" role="img" aria-label="Nieuw"></i>':''}<span>${wat(b)}${vbl(b)}</span>${b.soort==='video'?ic('speel'):''}</em><h2>${esc(b.titel)}</h2><p>${esc(kaal(b.uitleg||b.tekst))}</p></div></button>`};
  scherm('berichten').innerHTML=merkkop()+`<div class="kol"><div class="bkop"><h1>Berichten</h1><p>Nieuws en mededelingen voor de gemeente</p></div><div class="chips">${[['alles','Alles'],['flits','Nieuwsflits'],['bericht','Berichten'],['video','Video’s']].map(c=>`<button class="chip ${bfil===c[0]?'aan':''}" aria-pressed="${bfil===c[0]}" data-f="${c[0]}">${c[1]}</button>`).join('')}</div>
  <div class="kaarten">${n.map(kaart).join('')}</div>${bfil==='alles'?'<div data-week></div>':''}
- ${oud.length?`<h2 class="oudkop">Eerdere berichten</h2>`+oud.map(b=>`<button class="bericht" data-b="${esc(b.id)}"><span><small>${wat(b)}</small><h3>${esc(b.titel)}${vbl(b)}</h3><p>${esc(kaal(b.uitleg||b.tekst))}</p></span></button>`).join(''):''}
+ ${oud.length?`<h2 class="oudkop">Eerdere berichten</h2><div class="rijen">`+oud.map(b=>`<button class="bericht" data-b="${esc(b.id)}"><span><small>${wat(b)}</small><h3>${esc(b.titel)}${vbl(b)}</h3><p>${esc(kaal(b.uitleg||b.tekst))}</p></span></button>`).join('')+'</div>':''}
  ${bfil==='video'?'<div data-kan></div>':t.length?'':`<div class="leeg"><b>Nog geen berichten</b>Zodra er iets nieuws is, staat het hier.</div>`}</div>`;
  const cr=$('.chips',scherm('berichten')),ca=$('.chip.aan',cr);cr.scrollLeft=ca.offsetLeft-cr.clientWidth+ca.offsetWidth+20;
  if(bfil==='alles')weekVideos($('[data-week]',scherm('berichten')));
@@ -973,7 +987,7 @@ async function bewaard(){const R=[];const rs=Object.keys(vk()).concat(Object.key
 /* over onze gemeente: wie we zijn, waarom we bestaan, geschiedenis, vragen, bronnen en adressen */
 async function overOns(){let S;try{S=await data('overons.json')}catch(e){return meld('Deze pagina kon niet geladen worden')}
  const rij=(id,i,t,s)=>`<button class="lrij" data-od="${id}">${ic(i)}<span>${t}<small>${s}</small></span>${ic('verder')}</button>`;
- const o=vel({vol:true,her:overOns,naam:'over onze gemeente',titel:'Over onze gemeente',lijf:`<div>${(D.ov||{}).l&&S.some(x=>x.id===D.ov.l)?`<button class="verder" data-od="${D.ov.l}" style="margin:0 0 24px"><span><small>Verder lezen in</small><b>${esc(S.find(x=>x.id===D.ov.l).t)}</b></span>${ic('verder')}</button>`:''}<div class="ovk"><div>${LOGO}</div><p>Internationaal Zendingsgenootschap<b>Gemeente van Zevende Dags Adventisten</b>Reformatiebeweging</p></div>${S.map(x=>rij(x.id,x.i,esc(x.t),esc(x.s))).join('')}${rij('adressen','speld','Gemeenten en adressen','Kom een keer langs')}${ovMail}</div>`});
+ const o=vel({vol:true,her:overOns,naam:'over onze gemeente',titel:'Over onze gemeente',lijf:`<div>${(D.ov||{}).l&&S.some(x=>x.id===D.ov.l)?`<button class="verder" data-od="${D.ov.l}" style="margin:0 0 24px"><span><small>Verder lezen in</small><b>${esc(S.find(x=>x.id===D.ov.l).t)}</b></span>${ic('verder')}</button>`:''}<div class="ovk"><div>${LOGO}</div><p>Internationaal Zendingsgenootschap<b>Gemeente van Zevende Dags Adventisten</b>Reformatiebeweging</p></div><div class="rijen">${S.map(x=>rij(x.id,x.i,esc(x.t),esc(x.s))).join('')}${rij('adressen','speld','Gemeenten en adressen','Kom een keer langs')}</div>${ovMail}</div>`});
  o.lijf.onclick=e=>{const b=e.target.closest('[data-od]');if(b)overDeel(b.dataset.od)}}
 const ovMail=`<h3>Stel je vraag</h3><a class="lrij" href="mailto:Gemeente@ZDAreformatie.org?subject=${encodeURIComponent('Vraag via de app')}">${ic('mail')}<span>Gemeente@ZDAreformatie.org<small>Vragen over geloof of een bezoek</small></span>${ic('verder')}</a><a class="lrij" href="mailto:Rehoboth@ZDAreformatie.org?subject=${encodeURIComponent('Vraag via de app')}">${ic('mail')}<span>Rehoboth@ZDAreformatie.org<small>Zendingshuis en algemene vragen</small></span>${ic('verder')}</a><a class="lrij" href="tel:+31313416222">${ic('tel')}<span>+31 (0)313 41 62 22<small>Op werkdagen van 9.00 tot 12.00 uur</small></span>${ic('verder')}</a>`;
 async function overDeel(id){if(id==='adressen')return adressen();let S;try{S=await data('overons.json')}catch(e){return meld('Deze pagina kon niet geladen worden')}const x=S.find(y=>y.id===id);if(!x)return;
@@ -1158,7 +1172,7 @@ const L={p:null,n:0};
 async function startLes(){try{LI=LI||await data('ssl/index.json')}catch(e){scherm('les').innerHTML=kop('<h1>Sabbatschoolles</h1>','')+geenNet;start.les=0;return}
  const x=S('lk');const h=huidigeLes();if(x&&x[0]){await les(x[0],x[1],true)}else if(h&&x===undefined)await les(h.p,h.n,false,new Date().getDay());else lesLijst()}
 async function lesLijst(){L.p=null;zet('lk',null);try{LI=LI||await data('ssl/index.json')}catch(e){return}const e=scherm('les'),h=huidigeLes();
- e.innerHTML=kop('<h1>Sabbatschoolles</h1>',knopZ+knopL+knopI)+`<div class="kol">${LI.delen.map((p,i)=>{const a=h?h.p===p.id:i===0;return`<details ${a?'open':''}><summary class="lrij" style="cursor:pointer;min-height:72px"><span><b style="font-size:21px;line-height:1.2">${esc(p.titel)}</b><small>${esc(p.naam)}</small></span>${ic('neer')}</summary>${p.lessen.map(l=>`<button class="lrij ${h&&h.p===p.id&&h.n===l[0]?'nu':''}" data-l="${p.id}.${l[0]}"><b>${l[0]}</b><span>${esc(l[1])}<small>${l[2]?datum(l[2]):''}</small></span></button>`).join('')}</details>`}).join('')}</div>`;e.scrollTop=0;kopLos(e)}
+ e.innerHTML=kop('<h1>Sabbatschoolles</h1>',knopZ+knopL+knopI)+`<div class="kol">${LI.delen.map((p,i)=>{const a=h?h.p===p.id:i===0;return`<details ${a?'open':''}><summary class="lrij" style="cursor:pointer;min-height:72px"><span><b style="font-size:21px;line-height:1.2">${esc(p.titel)}</b><small>${esc(p.naam)}</small></span>${ic('neer')}</summary><div class="rijen">${p.lessen.map(l=>`<button class="lrij ${h&&h.p===p.id&&h.n===l[0]?'nu':''}" data-l="${p.id}.${l[0]}"><b>${l[0]}</b><span>${esc(l[1])}<small>${l[2]?datum(l[2]):''}</small></span></button>`).join('')}</div></details>`}).join('')}</div>`;e.scrollTop=0;kopLos(e)}
 const lnot=()=>D.ln||(D.ln={});
 async function les(p,n,stil=false,dag=null){
  if(!stil)gesch({s:'l',p,n});L.p=p;L.n=n;zet('lk',[p,n]);const e=scherm('les');const kp=t=>kop(`<button class="kiezer" data-lijst><span>Les ${n}</span>${ic('neer')}</button>`,`<button class="rond" data-st="-1" aria-label="Vorige les">${ic('terug')}</button><button class="rond" data-st="1" aria-label="Volgende les">${ic('verder')}</button>`+knopZ+knopL);
@@ -1265,7 +1279,7 @@ const liedRij=(l,t)=>l.map(x=>{const g=t?liedRegel(x,t):'';return`<button class=
 function liedKop(){const e=scherm('lied'),s=!!Z.n;$('[data-lijst]',e).hidden=!s;const f=$('[data-f]',e);f.hidden=!s;$('svg',f).style.fill=s&&fav().includes(Z.n)?'var(--avond)':'none';f.setAttribute('aria-pressed',s&&fav().includes(Z.n))}
 function zoekLied(t){const e=scherm('lied'),l=vindLied(t);$('.zk',e).innerHTML=liedRij(l,t)||'<div class="leeg"><b>Geen lied gevonden</b>Probeer een ander woord of nummer.</div>';e.scrollTop=0}
 async function liedLijst(){if(!await liedKlaar())return;const e=scherm('lied'),s=S('zs','nr');Z.n=null;zet('zn',null);waakUit();$('input',e).value='';liedKop();let l=LD;if(s==='fav')l=LD.filter(x=>fav().includes(x[0]));if(s==='az')l=[...LD].sort((a,b)=>a[1].replace(/^\W+/,'').localeCompare(b[1].replace(/^\W+/,''),'nl'));
- $('.zk',e).innerHTML=`<h1 class="zkt">Gezangen Zions</h1><div class="duo vul">${[['nr','Nummer'],['az','A tot Z'],['fav','Favorieten']].map(x=>`<button data-s="${x[0]}" class="${s===x[0]?'aan':''}">${x[1]}</button>`).join('')}</div>`+(liedRij(l)||'<div class="leeg"><b>Nog geen favorieten</b>Tik bij een lied op de ster om het hier te bewaren.</div>');e.scrollTop=S('zsc',0);kopLos(e);weg()}
+ $('.zk',e).innerHTML=`<h1 class="zkt">Gezangen Zions</h1><div class="duo vul">${[['nr','Nummer'],['az','A tot Z'],['fav','Favorieten']].map(x=>`<button data-s="${x[0]}" class="${s===x[0]?'aan':''}">${x[1]}</button>`).join('')}</div>`+(l.length?`<div class="rijen drie">${liedRij(l)}</div>`:'<div class="leeg"><b>Nog geen favorieten</b>Tik bij een lied op de ster om het hier te bewaren.</div>');e.scrollTop=S('zsc',0);kopLos(e);weg()}
 async function liedToon(n,stil=false){if(!await liedKlaar())return;const x=LD.find(y=>y[0]===n);if(!x)return;const e=scherm('lied'),i=$('input',e);if(!stil){i.value='';i.blur();gesch({s:'z',n})}Z.n=n;zet('zn',n);liedKop();
  $('.zk',e).innerHTML=`<div class="liedk"><div class="liednr">${n}</div><button class="pil" data-pres>${ic('scherm')}Presenteren</button></div><h1 class="liedt">${esc(x[1])}</h1><div class="lees lied">${x[2].map((v,j)=>`<div class="cp"><b>${v[0]}</b><span>${esc(v[1])}</span></div>${x[3]&&!j?`<div class="co">${esc(x[3])}</div>`:''}`).join('')}</div><div class="blader">${n>1?`<button data-g="-1">Lied ${n-1}</button>`:''}${n<LD.length?`<button data-g="1">Lied ${n+1}</button>`:''}</div>`;e.scrollTop=0;kopLos(e);weg();
  if(!wl)try{if(navigator.wakeLock&&tab==='lied')wl=await navigator.wakeLock.request('screen')}catch(z){}}
