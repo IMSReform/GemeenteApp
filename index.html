@@ -463,6 +463,11 @@ button.dtk:active .kaart{transform:translateY(3px);box-shadow:inset 0 1.5px 0 va
 .ovt{margin:0 0 18px}.ovt>div{display:grid;grid-template-columns:104px 1fr;gap:14px;padding:11px 0;border-top:1px solid var(--lijn);line-height:1.4}.ovt small{display:block;font-weight:400;color:var(--grijs)}
 .ovs>summary>i{flex:none;width:26px;font-style:normal;color:var(--link);font-variant-numeric:tabular-nums}.ovs>div{padding:4px 0 10px}
 #terugpil button{min-height:44px;display:flex;align-items:center;gap:7px;color:inherit;font:inherit}#terugpil [data-ter]{padding:0 6px 0 13px;min-width:0}#terugpil span{overflow:hidden;text-overflow:ellipsis}#terugpil svg{flex:none}#terugpil [data-niet]{flex:none;width:44px;justify-content:center;position:relative}#terugpil [data-niet]:before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:1px;background:rgba(255,255,255,.28)}#terugpil [data-niet] svg{width:18px;height:18px}
+/* sabbat in de agenda: een zacht oranje vakje achter getal en dag */
+.rij.sabd{position:relative;isolation:isolate}.rij.sabd:before{content:"";position:absolute;z-index:-1;left:0;width:54px;top:8px;height:58px;border-radius:13px;background:#f6d9ac}.rij.sabd .dag b,.rij.sabd .dag small{color:#6d3a06}
+.donker .rij.sabd:before{background:#4a3517}.donker .rij.sabd .dag b,.donker .rij.sabd .dag small{color:#ffcf8c}
+.rij.feest.sabd:before{top:4px;height:50px}
+.held .vandaag>svg:first-child{color:var(--avond)}
 </style>
 </head>
 <body>
@@ -498,7 +503,7 @@ function nuBewaren(){clearTimeout(svT);try{localStorage.setItem('gemeente',JSON.
 const S=(k,d)=>D[k]===undefined?d:D[k],zet=(k,v)=>{D[k]=v;bewaar()};
 addEventListener('pagehide',nuBewaren);document.addEventListener('visibilitychange',()=>{if(document.hidden)nuBewaren()});
 let mT;function meld(t,knop,fn){const m=$('#meld');m.innerHTML=`<span>${esc(t)}</span>`;if(knop){const b=document.createElement('button');b.textContent=knop;b.onclick=()=>{m.classList.remove('aan');fn()};m.append(b)}m.classList.add('aan');clearTimeout(mT);mT=setTimeout(()=>m.classList.remove('aan'),knop?6000:2600)}
-const J={},GD=window.GD=window.GD||{},DV='v26';
+const J={},GD=window.GD=window.GD||{},DV='v30';
 function script(u){return new Promise((g,f)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();g()};s.onerror=()=>{s.remove();f(new Error(u))};document.head.append(s)})}
 function data(u){const k=u.replace(/\.json$/,'');return J[k]||(J[k]=(GD[k]?Promise.resolve():script('data/'+k+'.js?'+DV).catch(()=>script('data/'+k+'.js'))).then(()=>{if(!GD[k])throw 0;return GD[k]}).catch(e=>{delete J[k];throw e}))}
 const geenNet='<div class="leeg"><b>Dit kon niet geladen worden</b>Controleer je internetverbinding en probeer het opnieuw.</div>';
@@ -766,8 +771,9 @@ function weekboog(){
  const p=sab?`Tot zonsondergang om ${klok(s2)}`:`${Hf(datum(isoV(vr)).replace(/^\S+ /,m=>m))}, zonsondergang ${klok(s1)}`;
  return`<div class="midden"><h2>${h}</h2><p>${p}</p></div><div class="boog" role="img" aria-label="${h}"><div><b style="width:${pc(Math.min(pn,ps))}"></b><s style="left:${pc(ps)}"></s><u style="left:${pc(pn)}" class="${sab?'sab':''}"></u>${lab}</div></div>`}
 const huidigeLes=()=>{if(!LI)return null;const t=isoV(new Date());let b=null;LI.delen.forEach(p=>p.lessen.forEach(l=>{if(l[2]>=t&&(!b||l[2]<b.iso))b={p:p.id,n:l[0],titel:l[1],iso:l[2]}}));return b&&(vIso(b.iso)-vIso(t))/864e5<7?b:null};
-function regel(x,i){if(x.soort==='feestdag'||x.soort==='verjaardag')return`<div class="rij feest ${x.soort==='verjaardag'?'jarig':''}"><span class="dag"><b>${vIso(x.datum).getDate()}</b><small>${DAG[vIso(x.datum).getDay()].slice(0,vIso(x.datum).getDay()===6?3:2)}</small></span><span><h3>${x.soort==='verjaardag'?ic('taart'):''}${esc(x.titel)}</h3></span></div>`;const mg=x.taken.find(t=>t[0]===mijnG()),d=vIso(x.datum),mij=x.taken.filter(t=>ikBen(t[1])).map(t=>t[0]);
- return`<button class="rij ${x.soort==='les'?'les':''}" data-i="${i}"><span class="dag"><b>${d.getDate()}</b><small>${d.getDay()===6?'sab':DAG[d.getDay()].slice(0,2)}</small></span><span><h3>${esc(x.titel)}${vbl(x)}</h3>${x.soort==='les'?'':tijden(x)?`<p>${esc(tijden(x))}</p>`:''}${afil==='rooster'?roosterTabel(x.taken):(mg?`<p><b>${esc(mg[0])}:</b> ${esc(mg[1]||'nog open')}</p>`:x.soort==='dienst'&&x.taken.length?'<p>Bekijk wie waar is</p>':'')+(mij.length?`<span class="jij">Ingeroosterd: ${esc(mij.join(', '))}</span>`:'')}</span></button>`}
+const sabD=x=>vIso(x.datum).getDay()===6?'sabd ':'';
+function regel(x,i){if(x.soort==='feestdag'||x.soort==='verjaardag')return`<div class="rij feest ${sabD(x)}${x.soort==='verjaardag'?'jarig':''}"><span class="dag"><b>${vIso(x.datum).getDate()}</b><small>${DAG[vIso(x.datum).getDay()].slice(0,vIso(x.datum).getDay()===6?3:2)}</small></span><span><h3>${x.soort==='verjaardag'?ic('taart'):''}${esc(x.titel)}</h3></span></div>`;const mg=x.taken.find(t=>t[0]===mijnG()),d=vIso(x.datum),mij=x.taken.filter(t=>ikBen(t[1])).map(t=>t[0]);
+ return`<button class="rij ${sabD(x)}${x.soort==='les'?'les':''}" data-i="${i}"><span class="dag"><b>${d.getDate()}</b><small>${d.getDay()===6?'sab':DAG[d.getDay()].slice(0,2)}</small></span><span><h3>${esc(x.titel)}${vbl(x)}</h3>${x.soort==='les'?'':tijden(x)?`<p>${esc(tijden(x))}</p>`:''}${afil==='rooster'?roosterTabel(x.taken):(mg?`<p><b>${esc(mg[0])}:</b> ${esc(mg[1]||'nog open')}</p>`:x.soort==='dienst'&&x.taken.length?'<p>Bekijk wie waar is</p>':'')+(mij.length?`<span class="jij">Ingeroosterd: ${esc(mij.join(', '))}</span>`:'')}</span></button>`}
 const roosterTabel=t=>t.length?`<table class="taken">${[...t].sort((a,b)=>(b[0]===mijnG())-(a[0]===mijnG())).map(r=>`<tr class="${ikBen(r[1])?'ik ':''}${r[0]===mijnG()?'mijn':''}"><td>${esc(r[0])}</td><td>${esc(r[1]||'Nog open')}</td></tr>`).join('')}</table>`:'';
 let AI=[];const MEER=new Set();
 const merkkop=()=>`<header class="mk"><div class="merk">${LOGO}<span>ZDA Reformatie</span>${knopZ}${knopL}${knopI}</div></header>`;
