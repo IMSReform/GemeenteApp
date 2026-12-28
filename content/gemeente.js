@@ -732,5 +732,55 @@ window.GEMEENTE={
    "datum": "2026-12-17",
    "herhaal": "jaar"
   }
+ ],
+ "locaties": [
+  {
+   "plaats": "Ellecom",
+   "naam": "Zendingshuis Rehoboth",
+   "adres": "Middachterlaan 2, 6955 JC Ellecom",
+   "info": "De ingang is aan de Eikenstraat."
+  },
+  {
+   "plaats": "Amstelveen",
+   "naam": "Pauluskerk",
+   "adres": "Wolfert van Borsselenweg 116, 1181 PJ Amstelveen",
+   "info": "Gebruik de linker zij-ingang."
+  },
+  {
+   "plaats": "Haaglanden, Zoetermeer",
+   "naam": "Ichtuskerk, Chagallruimte",
+   "adres": "Parkdreef 258, 2724 EZ Zoetermeer",
+   "info": "Tijdelijke locatie tot en met december 2026. Gebruik de hoofdingang."
+  },
+  {
+   "plaats": "Haaglanden, Leidschendam",
+   "naam": "Kruisheuvelkerk",
+   "adres": "Burgemeester Roeringlaan 6, 2262 EC Leidschendam",
+   "info": "Gesloten tot en met december 2026. Gebruik de hoofdingang."
+  },
+  {
+   "plaats": "Harderwijk",
+   "naam": "MFC De Kiekmure, zaal J",
+   "adres": "Tesselschadelaan 1, 3842 GA Harderwijk",
+   "info": "Samenkomst in de oneven weken."
+  },
+  {
+   "plaats": "Zwolle",
+   "naam": "Andreas Centrum, Leger des Heils",
+   "adres": "Geert Grootestraat 9-11, 8022 CG Zwolle",
+   "info": "Samenkomst op de tweede en vierde sabbat van de maand."
+  },
+  {
+   "plaats": "Groep Eindhoven",
+   "naam": "Gemeenschapscentrum De Pracht",
+   "adres": "De Pracht 2, 5583 CW Waalre",
+   "info": "Nog geen vaste samenkomsten. Vraag vooraf naar de datum."
+  },
+  {
+   "plaats": "Groep Aalst, België",
+   "naam": "De Bron, Balkonzaal",
+   "adres": "Kerkevijverstraat 19A, 9340 Lede, België",
+   "info": "Nog geen vaste samenkomsten. Eerste verdieping, met lift. Gratis parkeren."
+  }
  ]
 };

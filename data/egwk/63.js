@@ -1,0 +1,1 @@
+(window.GD=window.GD||{})["egwk/63"]={"k":{"1.12":[["Bezegelen dat God waarachtig is","Zo kan elke ware gelovige in staat zijn om door zijn eigen ervaring te bezegelen „dat God waarachtig is.” (Joh. 3:33) Hij kan getuigen van wat hij gezien, getast en gehoord heeft van de macht van Christus.","Van Jeruzalem tot Rome, hoofdstuk 54; Eng. blz. 556","aa.53.34","7710fb"]]},"z":{}};
