@@ -424,15 +424,19 @@ textarea{min-height:130px;resize:vertical;font-family:var(--boek);line-height:1.
 .wct{font:400 calc(17px*var(--s))/1.6 var(--boek);margin:0 0 14px}.wc .pil{margin:0 0 16px}[data-wc]{margin-bottom:22px}
 .wm{text-decoration:none;display:inline-block;margin-left:7px;color:var(--link);opacity:.5;-webkit-user-select:none;user-select:none}.wm svg{width:15px;height:15px;vertical-align:-2px}
 .liedk{display:flex;align-items:center;justify-content:space-between}.liedk .pil{display:inline-flex;align-items:center;gap:8px}.liedk .pil svg{width:19px;height:19px}
-#pres{position:fixed;inset:0;z-index:400;background:#3b597f;color:#ececec;font-family:var(--ui);cursor:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}#pres.wak{cursor:auto}
-#pres .pk{position:absolute;left:0;right:0;top:calc(var(--st) + 8vh);text-align:center;font-size:min(4.4vw,8vh);line-height:1.2}
-#pres .pt{position:absolute;left:max(7.5vw,env(safe-area-inset-left));right:max(5vw,env(safe-area-inset-right));top:calc(var(--st) + 25vh);line-height:1.33;white-space:pre;outline:0}
-#pres .pl{position:absolute;left:calc(1.6vw + env(safe-area-inset-left,0px));bottom:calc(1.8vh + var(--sb)*.6);display:flex;align-items:center;gap:1.1vw;color:#ececec}#pres .pl svg{width:max(4vw,34px);height:auto;fill:currentColor}
-#pres .pl p{font:400 max(.86vw,8.5px)/1.34 Agenor,var(--ui);margin:0}#pres .pl b{display:block}
-#pres .pb{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + var(--st));display:flex;align-items:center;gap:2px;background:rgba(10,30,52,.6);border-radius:26px;padding:3px 6px;opacity:0;pointer-events:none;transition:opacity .25s;font-size:14px}#pres.wak .pb{opacity:1;pointer-events:auto}#pres .pb button{width:44px;height:44px;display:grid;place-items:center;color:#fff}#pres .pb span{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
-#pres.titel .pk{top:30vh;font-size:min(9vw,17vh);font-weight:700}#pres.titel .pt{top:55vh;left:8vw;right:8vw;text-align:center}
-#pres.slot .pk{display:none}#pres.slot .pl{left:50%;bottom:auto;top:50%;transform:translate(-50%,-50%);gap:2.4vw}#pres.slot .pl svg{width:max(11vw,84px)}#pres.slot .pl p{font-size:max(1.9vw,12px);white-space:nowrap}
-@media(orientation:portrait){#pres .pk{font-size:7.4vw;top:calc(var(--st) + 10vh)}#pres .pt{top:calc(var(--st) + 22vh)}#pres.titel .pt{top:41vh}#pres.titel .pk{font-size:13vw}}
+#pres{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);background:#3b597f;color:#ececec;font-family:var(--ui);cursor:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}#pres.slot{background:#000}#pres.wak{cursor:auto}
+#pres .pv{flex:none;position:relative;overflow:hidden;width:calc(1600px*var(--k));height:calc(900px*var(--k));background:#3b597f}#pres .pv.zwart{background:#000}
+#pres .ps{position:absolute;left:0;top:0;width:1600px;height:900px;transform:scale(var(--k));transform-origin:0 0}
+#pres .pk{position:absolute;left:0;right:0;top:72px;text-align:center;font-size:70px;line-height:1.2}
+#pres .pt{position:absolute;left:120px;right:80px;top:215px;font-size:var(--pf);line-height:1.33;white-space:pre}
+#pres .pl{position:absolute;left:26px;bottom:18px;display:flex;align-items:center;gap:18px}#pres .pl svg{width:66px;height:auto;fill:currentColor}
+#pres .pl p{font:400 14.5px/1.34 Agenor,var(--ui);margin:0}#pres .pl b{display:block}
+#pres .titel .pk{top:250px;font-size:144px;font-weight:700}#pres .titel .pt{top:480px;left:120px;right:120px;font-size:70px;text-align:center;white-space:normal;text-wrap:balance}
+#pres .slot .pk,#pres .leeg>*{display:none}#pres .slot .pl{inset:0;flex-direction:column;justify-content:center;gap:1.28em;font-size:44px;color:#fff;text-align:center}#pres .slot .pl svg{width:5.28em}#pres .slot .pl p{font-size:1em;white-space:nowrap}
+#pres .pb{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + var(--st));display:flex;align-items:center;gap:2px;background:rgba(10,30,52,.6);border-radius:26px;padding:3px 6px;opacity:0;pointer-events:none;transition:opacity .25s;font-size:14px;color:#fff}#pres.wak .pb{opacity:1;pointer-events:auto}#pres .pb button{width:44px;height:44px;display:grid;place-items:center;color:#fff}#pres .pb span{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+#pres .pn,#pres .ph{display:none}
+@media(orientation:portrait){#pres,#pres.slot{background:#0b1a2b;flex-direction:column;justify-content:flex-start;padding:calc(var(--st) + 64px) 0 0}#pres .pn{display:block;margin-top:26px}#pres .pn h3{margin:0 0 8px;font-size:14px;font-weight:400;color:#a9b8ca;text-align:center}#pres .ph{display:block;margin:auto 0 0;padding:0 20px 18px;font-size:14px;color:#a9b8ca}
+#pres .pb{position:static;opacity:1;pointer-events:auto;width:100%;justify-content:center;gap:14px;border-radius:0;background:none;padding:0 16px calc(22px + var(--sb));font-size:16px}#pres .pb button[data-p="-1"],#pres .pb button[data-p="1"]{flex:1;height:64px;border-radius:18px;background:#3b597f}#pres .pb button[data-p=x]{position:absolute;right:12px;top:calc(var(--st) + 10px)}}
 .score{font-size:18px;margin:4px 0 12px}.score b{font-size:30px;color:var(--link);margin-right:4px}.fout_{padding:4px 0 14px;font-size:calc(16px*var(--s));line-height:1.45}.fout_ b,.fout_ span{display:block}.fout_ span{color:var(--grijs);margin-top:3px}
 #balk button[data-w=kopie],#balk button[data-w=wis]{flex-basis:40px}
 .stref button.eb{background:none;border:1px solid var(--lijn);color:var(--inkt);font-weight:500}[data-ex] .stref,[data-ho] .stref{margin:8px 0 14px}[data-ex]{margin-bottom:22px}[data-ex]:empty{margin:0}h3.ebk{border:0;font-size:calc(15px*var(--s));color:var(--grijs);margin:14px 0 0}
@@ -480,7 +484,7 @@ function nuBewaren(){clearTimeout(svT);try{localStorage.setItem('gemeente',JSON.
 const S=(k,d)=>D[k]===undefined?d:D[k],zet=(k,v)=>{D[k]=v;bewaar()};
 addEventListener('pagehide',nuBewaren);document.addEventListener('visibilitychange',()=>{if(document.hidden)nuBewaren()});
 let mT;function meld(t,knop,fn){const m=$('#meld');m.innerHTML=`<span>${esc(t)}</span>`;if(knop){const b=document.createElement('button');b.textContent=knop;b.onclick=()=>{m.classList.remove('aan');fn()};m.append(b)}m.classList.add('aan');clearTimeout(mT);mT=setTimeout(()=>m.classList.remove('aan'),knop?6000:2600)}
-const J={},GD=window.GD=window.GD||{},DV='v18';
+const J={},GD=window.GD=window.GD||{},DV='v19';
 function script(u){return new Promise((g,f)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();g()};s.onerror=()=>{s.remove();f(new Error(u))};document.head.append(s)})}
 function data(u){const k=u.replace(/\.json$/,'');return J[k]||(J[k]=(GD[k]?Promise.resolve():script('data/'+k+'.js?'+DV).catch(()=>script('data/'+k+'.js'))).then(()=>{if(!GD[k])throw 0;return GD[k]}).catch(e=>{delete J[k];throw e}))}
 const geenNet='<div class="leeg"><b>Dit kon niet geladen worden</b>Controleer je internetverbinding en probeer het opnieuw.</div>';
@@ -1239,22 +1243,29 @@ async function liedToon(n,stil=false){if(!await liedKlaar())return;const x=LD.fi
 let PR=null;
 function sheets(x){const u=[['titel',String(x[0]),x[1]]],deel=t=>{const r=t.split('\n').map(y=>y.trim()).filter(Boolean),n=Math.ceil(r.length/8),g=Math.ceil(r.length/n),o=[];for(let i=0;i<r.length;i+=g)o.push(r.slice(i,i+g));return o};
  x[2].forEach(v=>{deel(v[1]).forEach((r,i)=>u.push(['c',i?r:[v[0]+'. '+r[0],...r.slice(1)]]));if(x[3])deel(x[3]).forEach((r,i)=>u.push(['k',i?r:['Koor:',...r]]))});u.push(['slot']);return u}
+/* elke sheet is altijd 1600 bij 900 (breedbeeld) en wordt als geheel geschaald. Zo ziet elk scherm hetzelfde en heeft een lied één lettergrootte.
+   Staande telefoon: het brede scherm bovenaan, met daaronder de volgende sheet en de knoppen */
 function presenteer(n){const x=LD.find(y=>y[0]===n);if(!x||PR)return;const e=document.createElement('div');e.id='pres';e.setAttribute('role','dialog');e.setAttribute('aria-label','Presentatie van lied '+n);
- e.innerHTML=`<div class="pk">Lied ${n}</div><div class="pt" aria-live="polite"></div><div class="pl">${LOGO}<p>Internationaal Zendingsgenootschap<b>Gemeente van Zevende Dags Adventisten</b>Reformatiebeweging</p></div><div class="pb"><button data-p="-1" aria-label="Vorige">${ic('terug')}</button><span></span><button data-p="1" aria-label="Volgende">${ic('verder')}</button><button data-p="x" aria-label="Sluiten">${ic('x')}</button></div>`;
- document.body.append(e);const S_=sheets(x);let i=0,t,x0=null;const pt=$('.pt',e);
- const pas=()=>{const s=S_[i];if(s[0]==='slot')return;const W=e.clientWidth,H=e.clientHeight,ruim=H-pt.offsetTop-Math.max(H*.15,64);let f=Math.min(W*(W>H?.043:.075),H*.088);const min=W>H?14:19;pt.style.whiteSpace=s[0]==='titel'?'normal':'pre';
-  for(;f>min;f*=.96){pt.style.fontSize=f+'px';if(pt.scrollWidth<=pt.clientWidth+1&&pt.scrollHeight<=ruim)break}if(pt.scrollWidth>pt.clientWidth+1)pt.style.whiteSpace='pre-wrap'};
- const toon=()=>{const s=S_[i];e.className=s[0];pt.textContent=s[0]==='slot'?'':s[0]==='titel'?s[2]:s[1].join('\n');$('.pb span',e).textContent=`${i+1} van ${S_.length}`;pas()};
+ const vel_=`<div class="pv"><div class="ps"><div class="pk">Lied ${n}</div><div class="pt"></div><div class="pl">${LOGO}<p>Internationaal Zendingsgenootschap<b>Gemeente van Zevende Dags Adventisten</b>Reformatiebeweging</p></div></div></div>`;
+ e.innerHTML=`${vel_}<div class="pn"><h3>Hierna</h3>${vel_}</div><p class="ph">Draai je telefoon voor het hele scherm</p><div class="pb"><button data-p="-1" aria-label="Vorige">${ic('terug')}</button><span aria-live="polite"></span><button data-p="1" aria-label="Volgende">${ic('verder')}</button><button data-p="x" aria-label="Sluiten">${ic('x')}</button></div>`;
+ document.body.append(e);const S_=sheets(x),[nu,straks]=$$('.pv',e);let i=0,t,x0=null,slot_=null;
+ const staand=()=>e.clientHeight>e.clientWidth;
+ const zet_=(v,s)=>{const q=$('.ps',v);v.classList.toggle('zwart',!s||s[0]==='slot');q.className='ps '+(s?s[0]:'leeg');$('.pt',q).textContent=!s||s[0]==='slot'?'':s[0]==='titel'?s[2]:s[1].join('\n')};
+ /* de grootste letter waarbij elke sheet van dit lied past */
+ const meet=()=>{const q=$('.ps',nu),pt=$('.pt',q);let f=70;e.style.setProperty('--pf',f+'px');S_.forEach(s=>{if(s[0]!=='c'&&s[0]!=='k')return;zet_(nu,s);f=Math.min(f,70*pt.clientWidth/Math.max(pt.scrollWidth,1),70*545/pt.scrollHeight)});e.style.setProperty('--pf',Math.floor(f*10)/10+'px')};
+ const pas=()=>{const st=getComputedStyle(e),W=e.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight),k=staand()?W/1600:Math.min(W/1600,e.clientHeight/900);nu.style.setProperty('--k',k);straks.style.setProperty('--k',k*.72)};
+ const toon=()=>{zet_(nu,S_[i]);zet_(straks,S_[i+1]);e.classList.toggle('slot',S_[i][0]==='slot');$('.pn',e).style.visibility=S_[i+1]?'':'hidden';$('.pb span',e).textContent=`${i+1} van ${S_.length}`;pas()};
  const wek=()=>{e.classList.add('wak');clearTimeout(t);t=setTimeout(()=>e.classList.remove('wak'),2600)};
  const ga_=k=>{const j=Math.max(0,Math.min(S_.length-1,i+k));if(j!==i){i=j;toon();if(e.classList.contains('wak'))wek();}};
  const key=v=>{const k=v.key;if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k))ga_(1);else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k))ga_(-1);else if(k==='Home')ga_(-999);else if(k==='End')ga_(999);else if(k==='Escape')dicht();else return;v.preventDefault();v.stopPropagation()};
  const fs=()=>{if(!document.fullscreenElement&&PR&&PR.vol)dicht();else pas()};
- function dicht(){if(!PR)return;PR=null;removeEventListener('keydown',key,true);removeEventListener('resize',pas);document.removeEventListener('fullscreenchange',fs);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});clearTimeout(t);e.remove()}
- PR={dicht,vol:false};addEventListener('keydown',key,true);addEventListener('resize',pas);document.addEventListener('fullscreenchange',fs);
+ function dicht(){if(!PR)return;PR=null;removeEventListener('keydown',key,true);removeEventListener('resize',pas);document.removeEventListener('fullscreenchange',fs);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});clearTimeout(t);if(slot_)slot_.release().catch(()=>{});document.removeEventListener('visibilitychange',wakker);e.remove()}
+ const wakker=()=>{if(!document.hidden&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(PR)slot_=w;else w.release()}).catch(()=>{})};document.addEventListener('visibilitychange',wakker);
+ PR={dicht,vol:false};wakker();addEventListener('keydown',key,true);addEventListener('resize',pas);document.addEventListener('fullscreenchange',fs);
  e.addEventListener('pointermove',v=>{if(v.pointerType==='mouse')wek()});e.addEventListener('touchstart',v=>{x0=v.touches.length===1?v.touches[0].clientX:null},{passive:true});
  let veeg=0;e.addEventListener('touchend',v=>{if(x0===null)return;const dx=v.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>45){veeg=Date.now();ga_(dx<0?1:-1)}},{passive:true});
- e.onclick=v=>{const b=v.target.closest('[data-p]');if(b){if(b.dataset.p==='x')dicht();else{ga_(+b.dataset.p);wek()}return}if(Date.now()-veeg<500)return;if(v.clientY<e.clientHeight*.16){wek();return}ga_(v.clientX<e.clientWidth*.3?-1:1)};
- toon();wek();if(e.requestFullscreen)e.requestFullscreen().then(()=>{if(PR)PR.vol=true}).catch(()=>{});document.fonts&&document.fonts.ready.then(()=>{if(PR)pas()})}
+ e.onclick=v=>{const b=v.target.closest('[data-p]');if(b){if(b.dataset.p==='x')dicht();else{ga_(+b.dataset.p);wek()}return}if(Date.now()-veeg<500)return;if(!staand()&&v.clientY<e.clientHeight*.16){wek();return}if(staand()){if(v.target.closest('.pn'))return ga_(1);if(!v.target.closest('.pv'))return}ga_(v.clientX<e.clientWidth*.3?-1:1)};
+ meet();toon();wek();if(e.requestFullscreen)e.requestFullscreen().then(()=>{if(PR)PR.vol=true}).catch(()=>{});document.fonts&&document.fonts.ready.then(()=>{if(PR){meet();toon()}})}
 async function startLied(){const n=S('zn'),sc=(D.sc||{}).lied||0;if(n){await liedToon(n,true);scherm('lied').scrollTop=sc}else await liedLijst()}
 function lied(n){if(tab==='lied'&&!V.length)liedToon(n);else spring('lied',()=>liedToon(n))}
 
