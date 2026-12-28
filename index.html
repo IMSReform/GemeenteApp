@@ -484,9 +484,9 @@ button.dtk:active .kaart{transform:translateY(3px);box-shadow:inset 0 1.5px 0 va
 .hdag{grid-template-columns:minmax(0,1fr) 350px}.hdag .kaart q{font-size:23px}}
 /* jouw eigen beurt: wit op het groen van de gemeente (#83A371) */
 .jij{background:#83a371;color:#fff;padding:4px 12px;border-radius:12px;font-size:calc(15px*var(--s))}
-.taken tr.ik td{color:#4c6b3c}.donker .taken tr.ik td{color:#a9c69a}
+.taken tr.ik td:first-child{color:var(--link)}.taken tr.ik td:last-child{padding:5px 0}.beurt{display:inline-block;background:#83a371;color:#fff;padding:4px 12px;border-radius:12px;margin-left:-12px}
 /* plaats in het rooster: tik voor het adres */
-.loc{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--link);margin:-9px -8px;padding:9px 8px;border-radius:10px}.loc svg{width:16px;height:16px;flex:none;opacity:.75}.loc:active{background:var(--lucht)}.taken tr.ik .loc{color:inherit}
+.loc{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:inherit;margin:-9px -8px;padding:9px 8px;border-radius:10px}.loc svg{width:16px;height:16px;flex:none;opacity:.75}.loc:active{background:var(--lucht)}.taken tr.ik .loc{color:inherit}
 .adr+.adr{margin-top:22px;padding-top:18px;border-top:1px solid var(--lijn)}.adr h3{font-size:18px;margin:4px 0}.adr p{line-height:1.5}.adr .uitleg{margin-top:8px}.adr .knop{text-decoration:none}
 </style>
 </head>
@@ -523,7 +523,7 @@ function nuBewaren(){clearTimeout(svT);try{localStorage.setItem('gemeente',JSON.
 const S=(k,d)=>D[k]===undefined?d:D[k],zet=(k,v)=>{D[k]=v;bewaar()};
 addEventListener('pagehide',nuBewaren);document.addEventListener('visibilitychange',()=>{if(document.hidden)nuBewaren()});
 let mT;function meld(t,knop,fn){const m=$('#meld');m.innerHTML=`<span>${esc(t)}</span>`;if(knop){const b=document.createElement('button');b.textContent=knop;b.onclick=()=>{m.classList.remove('aan');fn()};m.append(b)}m.classList.add('aan');clearTimeout(mT);mT=setTimeout(()=>m.classList.remove('aan'),knop?6000:2600)}
-const J={},GD=window.GD=window.GD||{},DV='v40';
+const J={},GD=window.GD=window.GD||{},DV='v42';
 function script(u){return new Promise((g,f)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();g()};s.onerror=()=>{s.remove();f(new Error(u))};document.head.append(s)})}
 function data(u){const k=u.replace(/\.json$/,'');return J[k]||(J[k]=(GD[k]?Promise.resolve():script('data/'+k+'.js?'+DV).catch(()=>script('data/'+k+'.js'))).then(()=>{if(!GD[k])throw 0;return GD[k]}).catch(e=>{delete J[k];throw e}))}
 const geenNet='<div class="leeg"><b>Dit kon niet geladen worden</b>Controleer je internetverbinding en probeer het opnieuw.</div>';
@@ -794,7 +794,7 @@ const huidigeLes=()=>{if(!LI)return null;const t=isoV(new Date());let b=null;LI.
 const sabD=x=>vIso(x.datum).getDay()===6?'sabd ':'';
 function regel(x,i){if(x.soort==='feestdag'||x.soort==='verjaardag')return`<div class="rij feest ${sabD(x)}${x.soort==='verjaardag'?'jarig':''}"><span class="dag"><b>${vIso(x.datum).getDate()}</b><small>${DAG[vIso(x.datum).getDay()].slice(0,vIso(x.datum).getDay()===6?3:2)}</small></span><span><h3>${x.soort==='verjaardag'?ic('taart'):''}${esc(x.titel)}</h3></span></div>`;const mg=x.taken.find(t=>t[0]===mijnG()),d=vIso(x.datum),mij=x.taken.filter(t=>ikBen(t[1])).map(t=>t[0]);
  return`<button class="rij ${sabD(x)}${x.soort==='les'?'les':''}" data-i="${i}"><span class="dag"><b>${d.getDate()}</b><small>${d.getDay()===6?'sab':DAG[d.getDay()].slice(0,2)}</small></span><span><h3>${esc(x.titel)}${vbl(x)}</h3>${x.soort==='les'?'':tijden(x)?`<p>${esc(tijden(x))}</p>`:''}${afil==='rooster'?roosterTabel(x.taken):(mg?`<p><b>${esc(mg[0])}:</b> ${esc(mg[1]||'nog open')}</p>`:x.soort==='dienst'&&x.taken.length?'<p>Bekijk wie waar is</p>':'')+(mij.length?`<span class="jij">Ingeroosterd: ${esc(mij.join(', '))}</span>`:'')}</span></button>`}
-const roosterTabel=t=>t.length?`<table class="taken">${[...t].sort((a,b)=>(b[0]===mijnG())-(a[0]===mijnG())).map(r=>`<tr class="${ikBen(r[1])?'ik ':''}${r[0]===mijnG()?'mijn':''}"><td>${locVan(r[0]).length?`<span class="loc" role="button" tabindex="0" data-loc="${esc(r[0])}" data-wie="${esc(r[1]||'')}">${esc(r[0])}${ic('speld')}</span>`:esc(r[0])}</td><td>${esc(r[1]||'Nog open')}</td></tr>`).join('')}</table>`:'';
+const roosterTabel=t=>t.length?`<table class="taken">${[...t].sort((a,b)=>(b[0]===mijnG())-(a[0]===mijnG())).map(r=>`<tr class="${ikBen(r[1])?'ik ':''}${r[0]===mijnG()?'mijn':''}"><td>${locVan(r[0]).length?`<span class="loc" role="button" tabindex="0" data-loc="${esc(r[0])}" data-wie="${esc(r[1]||'')}">${esc(r[0])}${ic('speld')}</span>`:esc(r[0])}</td><td>${ikBen(r[1])?`<span class="beurt">${esc(r[1])}</span>`:esc(r[1]||'Nog open')}</td></tr>`).join('')}</table>`:'';
 /* adres bij een naam uit het rooster: eerst op plaats, anders op het adres zelf (Lede (B) = de groep in Aalst) */
 function locVan(n){const w=String(n).replace(/\(.*?\)/g,'').trim();if(!w)return[];const r=new RegExp('(^|[^\\p{L}])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\p{L}])','iu'),l=inhoud().locaties||[],p=l.filter(x=>r.test(x.plaats));return p.length?p:l.filter(x=>r.test(x.adres))}
 function locatie(n,wie){const l=locVan(n);if(!l.length)return;const q=x=>encodeURIComponent(x.adres),ap=/iPhone|iPad|Macintosh/.test(navigator.userAgent);
