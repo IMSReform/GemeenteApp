@@ -1,0 +1,21 @@
+# Haalt een paar keer per dag de nieuwste video's van het YouTube-kanaal op.
+name: Nieuwste video's
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  videos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/videos.py
+      - run: |
+          git diff --quiet -- data/youtube.js data/ytinfo.js && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Nieuwste video's bijgewerkt" -- data/youtube.js data/ytinfo.js
+          git pull --rebase
+          git push
