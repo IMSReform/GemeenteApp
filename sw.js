@@ -1,5 +1,5 @@
 /* Gemeente-app: opent snel en werkt zonder internet met alles wat al eens geopend is. */
-const C='gemeente-v19',KERN=['./','manifest.json','icon-192.png','data/agenor-Regular.woff2','data/agenor-Bold.woff2','data/roboto.woff2','data/roboto-i.woff2','data/ssl/index.js','data/ssl/2027h1.js','data/ssl/wijding-2027h1.js','data/egw/index.js','data/egwk/index.js','data/liederen.js','data/kanaal.js','data/dagtekst.js','data/plannen.js','data/verhalen.js','data/studies.js','data/overons.js'];
+const C='gemeente-v24',KERN=['./','manifest.json','icon-192.png','data/agenor-Regular.woff2','data/agenor-Bold.woff2','data/roboto.woff2','data/roboto-i.woff2','data/ssl/index.js','data/ssl/2027h1.js','data/ssl/wijding-2027h1.js','data/egw/index.js','data/egwk/index.js','data/liederen.js','data/kanaal.js','data/dagtekst.js','data/plannen.js','data/verhalen.js','data/studies.js','data/overons.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.all(KERN.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('gemeente-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 /* eerst het net, na ms de bewaarde versie */
