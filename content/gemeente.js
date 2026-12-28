@@ -26,7 +26,7 @@ window.GEMEENTE={
   {
    "id": "rooster",
    "soort": "dienst",
-   "titel": "Sabbat in de gemeenten",
+   "titel": "Sabbatdienst",
    "datum": "2027-01-02",
    "herhaal": "week",
    "tot": "2027-02-27",
