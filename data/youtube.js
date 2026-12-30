@@ -50,7 +50,7 @@
 ],
 [
 "vehFLAS94jk",
-"Maléachi 3:13-18 - “Wat hebben wij onder elkaar tegen U gesproken ” - 19 december 2026",
+"Maléachi 3:13-18 - “Wat hebben wij onder elkaar tegen U gesproken ” - 19 december 2026",
 "2026-12-14T22:45:52Z",
 0
 ],
@@ -64,6 +64,30 @@
 "msxW7c_hCWE",
 "Wees een kanaal van Gods genade!!",
 "2026-12-12T10:15:08Z",
+0
+],
+[
+"2TEmPFVA-TQ",
+"Gebedslezingen | Lezing 7 - Johannes de Doper – Bereid de weg voor de Heer",
+"2026-12-11T23:00:00Z",
+0
+],
+[
+"p4_Cir7U8p8",
+"Maleachi 3 - In welke opzicht moeten wij terugkeren? | Wekelijkse Bijbelstudie 12 december 2026",
+"2026-12-11T15:14:36Z",
+0
+],
+[
+"YKdifxsmIgg",
+"Gebedslezingen 2026 | Lezing 6 - Gods boodschappen in het boek Daniël",
+"2026-12-10T23:00:23Z",
+0
+],
+[
+"dY4lz_BkAxM",
+"Gebedslezingen 2026 | Lezing 5 - Een nieuw hart en een nieuwe geest",
+"2026-12-08T23:00:35Z",
 0
 ]
 ],
