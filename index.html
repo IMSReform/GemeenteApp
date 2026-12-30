@@ -569,7 +569,7 @@ function nuBewaren(){clearTimeout(svT);try{localStorage.setItem('gemeente',JSON.
 const S=(k,d)=>D[k]===undefined?d:D[k],zet=(k,v)=>{D[k]=v;bewaar()};
 addEventListener('pagehide',nuBewaren);document.addEventListener('visibilitychange',()=>{if(document.hidden)nuBewaren()});
 let mT;function meld(t,knop,fn){const m=$('#meld');m.innerHTML=`<span>${esc(t)}</span>`;if(knop){const b=document.createElement('button');b.textContent=knop;b.onclick=()=>{m.classList.remove('aan');fn()};m.append(b)}m.classList.add('aan');clearTimeout(mT);mT=setTimeout(()=>m.classList.remove('aan'),knop?6000:2600)}
-const J={},GD=window.GD=window.GD||{},DV='v57';
+const J={},GD=window.GD=window.GD||{},DV='v58';
 function script(u){return new Promise((g,f)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();g()};s.onerror=()=>{s.remove();f(new Error(u))};document.head.append(s)})}
 function data(u){const k=u.replace(/\.json$/,'');return J[k]||(J[k]=(GD[k]?Promise.resolve():script('data/'+k+'.js?'+DV).catch(()=>script('data/'+k+'.js'))).then(()=>{if(!GD[k])throw 0;return GD[k]}).catch(e=>{delete J[k];throw e}))}
 const geenNet='<div class="leeg"><b>Dit kon niet geladen worden</b>Controleer je internetverbinding en probeer het opnieuw.</div>';
@@ -1242,18 +1242,18 @@ function gStart(){if(!gAan())return;if(gNet){gSync(true);gVel()}else gVers().the
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(gOk()&&sScan(D,Date.now()).vuil){nuBewaren();gSync()}}else if(!D.sy||Date.now()-D.sy.t>6e4)gVers().then(()=>gSync())});addEventListener('online',()=>gSync())}
 /* ---------- bladmuziek: noten staan als korte tekst in data/noten.js; Verovio tekent ze, de browser speelt ze ---------- */
 let NT=null,VRV=null;
-const mDU={w:4,h:2,q:1,e:.5,s:.25,v:1/3,k:2/3},mKR='FCGDAEB',mMO='BEADGCF',mHT={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const mDU={w:4,h:2,q:1,e:.5,s:.25,t:.125,v:1/3,k:2/3},mKR='FCGDAEB',mMO='BEADGCF',mHT={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const heeftNoten=n=>!!NT&&!!(NT.l[n]||NT.l[NT.w[n]]);
 function notenVan(n){if(NT.l[n])return{x:NT.l[n],van:n,tx:NT.l[n].tx};const v=NT.w[n];return{x:NT.l[v],van:v,tx:NT.t[n]||[]}}
 /* één stem als maten met noten: {l letter, o octaaf, a teken, d duur, m midi, v bij vorige lettergreep, t begin} */
-function stemmen(x){const uit=x.v.map(s=>{let t=0;return s.split(/\s\|\|?\s/).map(mt=>mt.trim().split(/\s+/).map(q=>{const r=/^([A-Grx])([#bn]?)(\d?)((?:\+[A-G][#bn]?\d)*)([whqesvk])(\.?)(_?)$/.exec(q),d=mDU[r[5]]*(r[6]?1.5:1);
+function stemmen(x){const uit=x.v.map(s=>{let t=0;return s.split(/\s\|\|?\s/).map(mt=>mt.trim().split(/\s+/).map(q=>{const r=/^([A-Grx])([#bn]?)(\d?)((?:\+[A-G][#bn]?\d)*)([whqestvk])(\.?)(_?)$/.exec(q),d=mDU[r[5]]*(r[6]?1.5:1);
  const nt=(l,a,o)=>{const al=a==='#'?1:a==='b'?-1:a==='n'?0:tk_(x,l);return{l,o:+o,a,al,m:12*(+o+1)+mHT[l]+al}},st=r[1]==='r'||r[1]==='x';
  const n={...(st?{l:'r',leeg:r[1]==='x',m:0,al:0}:nt(r[1],r[2],r[3])),ex:[...r[4].matchAll(/\+([A-G])([#bn]?)(\d)/g)].map(q=>nt(q[1],q[2],q[3])),w:r[5],p:r[6],v:!!r[7],d,t};t+=d;return n}))});
  /* de maatsoort per maat, voor het ritme van gitaar en piano */
  let m=x.m;uit.maat=uit[0].map((_,i)=>{if(x.w&&x.w[i])m=x.w[i];return m==='C'?'4/4':m});return uit}
 const lgr=t=>t.split(/\s+/).flatMap(w=>{const s=w.split('-');return s.map((y,i)=>[y,s.length===1?'':i===0?'i':i===s.length-1?'t':'m'])});
 const tk_=(x,l)=>mKR.slice(0,Math.max(x.k,0)).includes(l)?1:mMO.slice(0,Math.max(-x.k,0)).includes(l)?-1:0,mMT=m=>m==='C'?'meter.count="4" meter.unit="4" meter.sym="common"':`meter.count="${m.split('/')[0]}" meter.unit="${m.split('/')[1]}"`;
-function mei(x,tx,st,sb_=[]){const zs=[...x.v[0].matchAll(/\s(\|\|?)\s/g)].map(m=>m[1]),DUR={w:1,h:2,q:4,e:8,s:16,v:8,k:4},vlag=n=>'esv'.includes(n.w),G=['s','f','n'];
+function mei(x,tx,st,sb_=[]){const zs=[...x.v[0].matchAll(/\s(\|\|?)\s/g)].map(m=>m[1]),DUR={w:1,h:2,q:4,e:8,s:16,t:32,v:8,k:4},vlag=n=>'esvt'.includes(n.w),G=['s','f','n'];
  const sig=x.k>0?x.k+'s':x.k<0?-x.k+'f':'0',mt=mMT(x.m);
  const T=tx.map(lgr),c=[0,0,0,0];let li=0,b='',ach=/\/8$/.test(x.m);
  st[0].forEach((_,i)=>{if(x.w&&x.w[i])ach=/\/8$/.test(x.w[i]);const sl=[],laag=k=>{const N=st[k][i];let uit='',bk=false,tr=0;const st_={},t0=ach?N[0].t:0,sl_=n=>Math.floor((n.t-t0)/(ach?1.5:1)+1e-6),sb=(n,q)=>!!q&&vlag(n)&&vlag(q)&&n.l!=='r'&&q.l!=='r'&&sl_(n)===sl_(q);N.forEach((n,j)=>{const id=`n${k}_${c[k]++}`,pv=N[j-1],nx=N[j+1];n.id=id;
@@ -1314,36 +1314,37 @@ function gitaarNoten(st,toon,wijze,sp){const A=akkoorden(st,toon),uit=[];if(!A.l
   /* ritme: twee keer omlaag met de duim, een keer omhoog en dan omlaag met alle vingers */
   const D='duim',U='op',N='neer',cel=(b,l,r)=>r.forEach(([p,w,h])=>zet_(b+p*l,[w,0,h]));
   if(m.drie){for(let b=0;b<m.vol-1e-6;b+=3)m.vol-b>2.9?cel(b,1,[[0,D,1],[1.5,D,.85],[2,U,.55],[2.5,N,.72]]):cel(b,1,[[0,D,1],[.5,U,.5],[1,N,.7]]);return}
-  const drie=m.vol%3===0,c=drie?(m.vol>=6?6:3):m.vol>=4?4:m.vol;for(let b=0;b<m.vol-1e-6;b+=c)drie?cel(b,c/3,[[0,D,1],[1,D,.8],[1.5,U,.55],[2,N,.85]]):c===2&&sp>.42||c===4?cel(b,c/4,[[0,D,1],[1,D,.8],[2.5,U,.55],[3,N,.88]]):cel(b,c/2,[[0,D,1],[1,N,.8]])});
+  const drie=m.vol%3===0,c=drie?(m.vol>=6?6:3):m.vol>=4?4:m.vol;for(let b=0;b<m.vol-1e-6;b+=c)drie?cel(b,c/3,[[0,D,1],[1,D,.8],[1.5,U,.5],[2,N,.85]]):c===4?cel(b,1,[[0,D,1],[1,D,.75],[1.5,U,.5],[2,N,.88],[3,D,.7],[3.5,U,.45]]):cel(b,c/2,[[0,D,1],[1,N,.8],[1.5,U,.45]])});
  slagen.forEach(([t,w,i,h],k)=>{const c=op(t),m=c.m,vlg=slagen[k+1]?slagen[k+1][0]:L.t,duimE=(slagen.slice(k+1).find(q=>q[1]==='duim'||q[1]==='neer'||q[1]==='v'&&q[2]===0)||[L.t])[0];
   if(w==='v'){const q=m[i<0?Math.max(0,m.length+i):Math.min(i,m.length-1)];uit.push([t,i===0?duimE:Math.min(Math.max(t+1.5,vlg),Math.max(c.e,vlg)),q,h,0])}
   else if(w==='duim')m.slice(0,Math.min(3,m.length-2)).forEach((q,j)=>uit.push([t,j?vlg:Math.max(duimE,vlg),q,h*(j?.6:1),j*.012]));
   else if(w==='op')m.slice(-3).reverse().forEach((q,j)=>uit.push([t,vlg,q,h*(j?.75:1),j*.011]));
   else m.forEach((q,j)=>uit.push([t,vlg,q,h*(j?.8:.9),j*.009]))});
  slot();return uit}
-/* piano, rijker: de noten uit het boek blijven staan. Erbij komen een diepe bas, gebroken akkoorden onder lange tonen en kleine versieringen aan het eind van een regel; elk couplet net iets anders */
-function pianoExtra(st,toon,sp,c,regels,slotc){const A=akkoorden(st,toon),uit=[];if(!A.length)return uit;const op=t=>{let k=A[0];for(const q of A){if(q.t>t+1e-6)break;k=q}return k},K=klank(st[0]).filter(n=>n.l!=='r'),L=K[K.length-1],B=klank(st[3]).filter(n=>n.l!=='r'),T=[0,1,2,3].map(v=>klank(st[v]).filter(n=>n.l!=='r')),r=k=>{const x=Math.sin((c+3)*127.1+k*311.7)*43758.5;return x-Math.floor(x)};
- const stap=.5*sp<.22?1:.5,tonen=(pc,a,b)=>{const o=[];for(let m=a;m<=b;m++)if(pc.includes(((m%12)+12)%12))o.push(m);return o},ligt=(t,m)=>T.some(s=>s.some(n=>n.t<=t+1e-6&&n.t+n.d>t+1e-6&&n.m+toon===m));
- B.forEach((n,k)=>{const m=n.m+toon-12;if(n.d>=1&&m>=28&&(n.d>1||(k+c)%3))uit.push([n.t,n.t+n.d,m,n.d>=2?.62:.42,0])});
- const eind=new Set(regels.slice(1).map(b=>{let k=null;K.forEach(n=>{if(n.t<b-1e-6)k=n});return k&&k.t}).filter(x=>x!==null));
- K.forEach((n,k)=>{const plafond=n.m+toon-3,laatste=n===L;if(laatste){/* het slot: het akkoord rustig naar boven gebroken */
-   const m=tonen(op(n.t).pc,n.m+toon+1,n.m+toon+17).slice(0,4);m.forEach((q,j)=>{if(n.d>=1.5)uit.push([n.t+Math.min(.75*n.d,(j+1)*.5),n.t+n.d,q,.3-j*.035,0])});return}
-  /* het laatste couplet krijgt de melodie er zacht een octaaf hoger bij */
-  if(slotc&&n.d>=1)uit.push([n.t,n.t+n.d,n.m+toon+12,.3,0]);
-  if(n.d<1||n.d<1.5&&r(k+.25)>(c<1?.62:.9))return;const plek=[];for(let t=n.t+stap;t<n.t+n.d-1e-6;t+=stap)if(!T[1].some(q=>Math.abs(q.t-t)<1e-6)||!T[2].some(q=>Math.abs(q.t-t)<1e-6))plek.push(t);
-  if(eind.has(n.t)&&n.d>=2&&r(k)>.35){/* versiering boven de lange slotnoot van een regel */
-   const m=tonen(op(n.t).pc,n.m+toon+2,n.m+toon+15).slice(0,3),z=r(k+.5)>.5?[...m,m[1]]:m;z.forEach((q,j)=>{const t=n.t+n.d-(z.length-j)*stap;if(q&&t>n.t+.4)uit.push([t,t+stap*1.6,q,.34,0])});return}
-  const lijst=t=>tonen(op(t).pc,Math.max(45,plafond-19),plafond).filter(m=>!ligt(t,m));plek.forEach((t,j)=>{const m=lijst(t);if(!m.length)return;const w=(r(k)>.5?[0,1,2,1]:[0,2,1,2])[j%4],q=m[Math.min(m.length-1,w+Math.max(0,m.length-4))];uit.push([t,Math.min(t+stap*1.8,n.t+n.d),q,.42,0])})});
+/* piano, rijker: de noten uit het boek blijven staan. Erbij komen een diepe bas op de zware tellen en een gebroken akkoord dat gelijkmatig doorloopt; elk couplet net iets anders */
+function pianoExtra(st,toon,sp,c,regels,slotc){const A=akkoorden(st,toon),uit=[];if(!A.length)return uit;const op=t=>{let k=A[0];for(const q of A){if(q.t>t+1e-6)break;k=q}return k},K=klank(st[0]).filter(n=>n.l!=='r'),L=K[K.length-1],B=klank(st[3]).filter(n=>n.l!=='r'),T=[0,1,2,3].map(v=>klank(st[v]).filter(n=>n.l!=='r'));
+ const snel=.5*sp<.2,tonen=(pc,a,b)=>{const o=[];for(let m=a;m<=b;m++)if(pc.includes(((m%12)+12)%12))o.push(m);return o},bij=(l,t)=>{let k=null;for(const n of l){if(n.t>t+1e-6)break;k=n}return k&&k.t+k.d>t+1e-6?k:null},V=[[0,2,1,2],[0,1,2,1],[0,2,1,3]][Math.max(0,c)%3];
+ maten(st).forEach(m=>{const zet=(p,f)=>{const t=m.a+p-m.off;if(p>=m.off-1e-6&&t<m.e-1e-6&&t<L.t-1e-6)f(t)},half=m.drie?(m.vol>=3?1.5:m.vol):m.vol%3===0?3:2;
+  /* diepe bas op de zware tellen */
+  for(let p=0;p<m.vol-1e-6;p+=half)zet(p,t=>{const n=bij(B,t);if(!n)return;const q=n.m+toon-12;if(q>=28)uit.push([t,Math.max(t+.5,Math.min(n.t+n.d,t+half)),q,p?.42:.58,0])});
+  /* gebroken akkoord tussen de tellen, in elke maat op dezelfde plaats: zo blijft de beweging gelijk */
+  let j=0;const stap=m.drie?.5:snel?1:.5;for(let i=0;i*stap<m.vol-1e-6;i++){const p=i*stap,tel=m.drie?i%3===0:i%2===0;if(tel)continue;const w=V[j++%4];zet(p,t=>{const z=bij(T[0],t);if(!z)return;const pl=z.m+toon-3,l=tonen(op(t).pc,Math.max(45,pl-17),pl);if(!l.length)return;const g=l.slice(-4),q=g[Math.min(g.length-1,w)];uit.push([t,t+stap*1.7,q,T.some(s=>s.some(n=>Math.abs(n.t-t)<1e-6&&n.m+toon===q))?.12:.36,0])})}});
+ /* versiering boven de lange slotnoot van een regel, precies op de halve tellen en klaar voor de volgende regel begint */
+ regels.slice(1).forEach((b,i)=>{let n=null;K.forEach(q=>{if(q.t<b-1e-6)n=q});if(!n||n===L||n.d<2||Math.abs(n.t+n.d-b)>1.01)return;const st_=snel?1:.5,l=tonen(op(n.t).pc,n.m+toon+2,n.m+toon+15).slice(0,3),z=(i+Math.max(0,c))%2?[...l,l[1]]:l;z.forEach((q,j)=>{const t=n.t+n.d-(z.length-j)*st_;if(q&&t>n.t+.4)uit.push([t,t+st_*1.6,q,.32,0])})});
+ /* het laatste couplet krijgt de melodie er zacht een octaaf hoger bij */
+ if(slotc)K.forEach(n=>{if(n!==L&&n.d>=1)uit.push([n.t,n.t+n.d,n.m+toon+12,.3,0])});
+ /* het slot: het akkoord rustig naar boven gebroken */
+ {const b=bij(B,L.t);if(b&&b.m+toon-12>=28)uit.push([L.t,L.t+L.d,b.m+toon-12,.6,0]);if(L.d>=1.5)tonen(op(L.t).pc,L.m+toon+1,L.m+toon+17).slice(0,4).forEach((q,j)=>uit.push([L.t+Math.min(.75*L.d,(j+1)*.5),L.t+L.d,q,.3-j*.035,0]))}
  return uit}
-/* meezingen met een zaal: per couplet een tijdlijn met een kleine adem na elke regel, vertraging aan het slot en voor het refrein.
+/* meezingen met een zaal: per couplet een tijdlijn in vaste maat. Ademhalen kan omdat de slotnoot van een regel iets korter is; alleen het slot van het couplet vertraagt.
    regels = begin van elke tekstregel in tellen; T(b) = tijd in tellen op tel b */
 function regelsVan(st,tx,j){const t=tx[j]||tx[0];if(!t)return[0];const N=st[0].flat().filter(n=>n.l!=='r'&&!n.v),r=[];let i=0;t.split('\n').forEach(z=>{if(N[i])r.push(N[i].t);i+=lgr(z).length});
  /* het refrein staat alleen bij couplet 1 onder de noten, maar klinkt na elk couplet */
  if(j&&t!==tx[0]&&i<N.length){const e=regelsVan(st,tx,0);r.push(...e.slice(r.length))}return r}
-function zaal(st,regels,koor,laatst,vs){const traag=vs?1.18:1;const f=st[0].flat().filter(n=>n.l!=='r'),E=Math.max(...st.map(s=>Math.max(...s.flat().filter(n=>n.l!=='r').map(n=>n.t+n.d)))),K=Math.ceil(E*4),c=Array(K).fill(traag),adem={};
+function zaal(st,regels,laatst,vs){const traag=vs?1.1:1;const f=st[0].flat().filter(n=>n.l!=='r'),E=Math.max(...st.map(s=>Math.max(...s.flat().filter(n=>n.l!=='r').map(n=>n.t+n.d)))),K=Math.ceil(E*4),c=Array(K).fill(traag),adem={};
  const trager=(e,n,m)=>{const a=Math.max(0,Math.round((e-n)*4)),z=Math.min(K,Math.round(e*4));for(let k=a;k<z;k++)c[k]=Math.max(c[k],traag+m*Math.pow((k-a+1)/(z-a),1.5))};
- trager(E,Math.min(5,E*.18),vs?.5:laatst?1:.7);if(koor>0)trager(koor,3,.28);
- regels.forEach((b,i)=>{if(!i||b>=E)return;const rust=!f.some(n=>Math.abs(n.t+n.d-b)<1e-6),x=rust?.15:Math.min(i%2?.32:.5,(b-regels[i-1])*.07),k=Math.round(b*4);adem[b]=rust?0:x;[k-1,k-2].forEach(q=>{if(q>=0)c[q]+=x*2})});
+ trager(E,Math.min(laatst?4:3,E*.15),vs?.3:laatst?.8:.3);
+ regels.forEach((b,i)=>{if(!i||b>=E)return;const rust=!f.some(n=>Math.abs(n.t+n.d-b)<1e-6),x=Math.min(i%2?.32:.5,(b-regels[i-1])*.07);adem[b]=rust?0:x});
  const S_=[0];c.forEach(v=>S_.push(S_[S_.length-1]+v/4));const T=b=>{const x=b*4,k=Math.min(K-1,Math.floor(x));return x>=K?S_[K]+(x-K)/4:S_[k]+(S_[k+1]-S_[k])*(x-k)};
  const terug=t=>{let k=0;while(k<K&&S_[k+1]<=t)k++;return k>=K?E+t-S_[K]:(k+(t-S_[k])/(S_[k+1]-S_[k]))/4};return{T,terug,adem,E,c,duur:T(E)}}
 /* het voorspel: het slot van het couplet of het refrein, langzaam, zodat de gemeente kan gaan staan */
@@ -1374,9 +1375,10 @@ async function speel(st,{bpm,toon,stem,ins,tx,keer,koor=[],van=0,voorspel,nu,kla
  ins.forEach(i=>{const w=INS[i][1];golf[i]=AC.createPeriodicWave(new Float32Array(w.length),new Float32Array(w));if(INS[i][4]){const l=AC.createOscillator(),m=AC.createGain();l.frequency.value=i==='viool'?5.6:4.9;m.gain.value=INS[i][4];l.connect(m);l.start();o.push(l);lfo[i]=m}});
  const plek={};const uit=(i,v)=>{const p=i==='viool'?-.35:i==='fluit'?.35:i==='cello'?.25:i==='sax'?.15:i==='gitaar'?-.15:i==='piano'?0:[-.12,.12,-.2,.2][v];if(!AC.createStereoPanner)return g;return plek[p]||(plek[p]=(()=>{const q=AC.createStereoPanner();q.pan.value=p;q.connect(g);return q})())};
  /* de delen: het voorspel en daarna de coupletten, met net genoeg tijd om adem te halen */
+ const vol_=maten(st)[0].vol,tussen=min=>{/* een hele of halve maat, zodat de tel doorloopt */let g=vol_%3===0?3:2;while(g*sp<min)g+=vol_%3===0?3:2;return g*sp};
  const deel=(c,z,rust,a=0)=>{D_.push({c,z,B,a});B+=(z.duur-z.T(a))*sp+rust};
- if(voorspel)deel(-1,zaal(st,regelsVan(st,tx,0),0,false,true),Math.max(1.5*sp,1.3),voorspelVan(st,tx));
- for(let c=van;c<keer;c++){const r=regelsVan(st,tx,c);deel(c,zaal(st,r,koor[c]?r[koor[c]]:0,c===keer-1),c===keer-1?.6:Math.max(sp,.85))}
+ if(voorspel)deel(-1,zaal(st,regelsVan(st,tx,0),false,true),tussen(1.3),voorspelVan(st,tx));
+ for(let c=van;c<keer;c++){const r=regelsVan(st,tx,c);deel(c,zaal(st,r,c===keer-1),c===keer-1?.6:tussen(.85))}
  const bewaar=(q,e)=>{o.push(q);q.onended=()=>{try{e.disconnect()}catch(z){}const w=o.indexOf(q);if(w>=0)o.splice(w,1)}};
  /* één toon uit een opname; b = einde van de noot, u = einde met uitklinken */
  const toonUit=(f,i,v,m,a,b,u,h)=>{const x=opname(f,m);if(!x)return false;const q=AC.createBufferSource(),e=AC.createGain(),t=e.gain;q.buffer=x.buf;q.playbackRate.value=Math.pow(2,(m-x.m)/12);if(x.b){q.loop=true;q.loopStart=x.a;q.loopEnd=x.b}
@@ -1384,7 +1386,7 @@ async function speel(st,{bpm,toon,stem,ins,tx,keer,koor=[],van=0,voorspel,nu,kla
  /* elk instrument krijgt evenveel ruimte, hoeveel stemmen het ook speelt; met meer instrumenten samen gaat elk iets zachter */
  const deelv={},samen=1/Math.pow(ins.length,.42);ins.forEach(i=>{const n=bez.filter(b=>b[1]===i).length;deelv[i]=samen*1.6/Math.sqrt(Math.max(1,n))});if(ins.includes('gitaar'))deelv.gitaar=samen;
  const GN=ins.includes('gitaar')&&!(stem>=0)?gitaarNoten(st,toon,mStijl('gitaar'),sp):[],rijk=ins.includes('piano')&&!(stem>=0)&&mStijl('piano')==='rijk';
- const plan=({c:co,z,B,a:va})=>{const b0=t0+B-z.T(va)*sp;const los_=(l,f,k,uitk)=>l.forEach(([t,e,m,h,o_])=>{if(t<va-1e-6||t>=z.E-1e-6)return;const a=b0+z.T(t)*sp+o_+Math.random()*.005,b=Math.max(a+.09,b0+z.T(Math.min(e,z.E))*sp+uitk+(e>=z.E-1e-6?.8:0));toonUit(f,f,f==='piano'?1:0,m,a,b,b,h*k*(.92+Math.random()*.16))});los_(GN,'gitaar',deelv.gitaar,mStijl('gitaar')==='ritme'?.03:.08);if(rijk)los_(pianoExtra(st,toon,sp,co,regelsVan(st,tx,Math.max(0,co)),keer>1&&co===keer-1),'piano',deelv.piano,.12);bez.forEach(([v,i,h0])=>{const[,,op,af]=INS[i];Z[v].forEach(n=>{if(n.t>=z.E-1e-6||n.t<va-1e-6)return;const e_=Math.min(n.t+n.d,z.E),los=i==='orgel'?0:Math.random()*.014,h=(v===0?1.12:1)*(slag.has(n.t)?1.05:1)*(i==='orgel'?1:.94+Math.random()*.12)*(i==='piano'?[1.12,.7,.7,.92][v]:1),a=b0+z.T(n.t)*sp+los,b=b0+(z.T(e_)-(z.adem[e_]||0)*.45)*sp+(e_>=z.E?.15:0),u=n.u>n.d?Math.max(b,b0+z.T(Math.min(n.t+n.u,z.E))*sp):b,d=[n.m,...n.ex.map(y=>y.m)];d.forEach((nm,x)=>{const m=nm+toon,hh=h*deelv[i];
+ const plan=({c:co,z,B,a:va})=>{const b0=t0+B-z.T(va)*sp;const los_=(l,f,k,uitk)=>l.forEach(([t,e,m,h,o_])=>{if(t<va-1e-6||t>=z.E-1e-6)return;const a=b0+z.T(t)*sp+o_+Math.random()*.003,b=Math.max(a+.09,b0+z.T(Math.min(e,z.E))*sp+uitk+(e>=z.E-1e-6?.8:0));toonUit(f,f,f==='piano'?1:0,m,a,b,b,h*k*(.92+Math.random()*.16))});los_(GN,'gitaar',deelv.gitaar,mStijl('gitaar')==='ritme'?.03:.08);if(rijk)los_(pianoExtra(st,toon,sp,co,regelsVan(st,tx,Math.max(0,co)),keer>1&&co===keer-1),'piano',deelv.piano,.12);bez.forEach(([v,i,h0])=>{const[,,op,af]=INS[i];Z[v].forEach(n=>{if(n.t>=z.E-1e-6||n.t<va-1e-6)return;const e_=Math.min(n.t+n.d,z.E),los=i==='orgel'?0:Math.random()*.006,h=(v===0?1.12:1)*(slag.has(n.t)?1.05:1)*(i==='orgel'?1:.94+Math.random()*.12)*(i==='piano'?[1.12,.7,.7,.92][v]:1),a=b0+z.T(n.t)*sp+los,b=b0+(z.T(e_)-(z.adem[e_]||0)*.45)*sp+(e_>=z.E?.15:0),u=n.u>n.d?Math.max(b,b0+z.T(Math.min(n.t+n.u,z.E))*sp):b,d=[n.m,...n.ex.map(y=>y.m)];d.forEach((nm,x)=>{const m=nm+toon,hh=h*deelv[i];
     if(toonUit(i,i,v,m,a,b,u,hh)){if(i==='orgel'&&v===3&&x===d.length-1)toonUit('pedaal',i,v,m,a,b,u,hh);return}
     const q=AC.createOscillator(),e=AC.createGain(),t=e.gain,h1=.13*hh;q.setPeriodicWave(golf[i]);q.frequency.value=440*Math.pow(2,(m-69)/12);if(lfo[i])lfo[i].connect(q.detune);
     t.setValueAtTime(0,a);if(i==='piano'){t.linearRampToValueAtTime(h1*1.9,a+op);t.setTargetAtTime(h1*.25,a+op,1.1)}else t.linearRampToValueAtTime(h1,Math.min(a+op,a+(b-a)*.5));
@@ -1395,7 +1397,7 @@ async function speel(st,{bpm,toon,stem,ins,tx,keer,koor=[],van=0,voorspel,nu,kla
   nu(b<d.z.E?R.filter(n=>n.t<=b&&b<n.t+n.d).map(n=>n.id):[],d.c,b,b>=d.z.E?(D_[i+1]?D_[i+1].B-t:0):0,d.z.E)},50)})}
 function midi(st,x,bpm,toon,naam,ins=['orgel'],keer=1,tx=[],koor=[]){const vl=n=>{const r=[n&127];while(n>>=7)r.unshift(n&127|128);return r},u4=n=>[n>>>24,n>>16&255,n>>8&255,n&255],tk=s=>[...new TextEncoder().encode(s)],spoor=b=>[...tk('MTrk'),...u4(b.length+4),...b,0,255,47,0],me=(t,d)=>[255,t,...vl(d.length),...d];
  const L=Math.max(...st.map(s=>{const f=s.flat(),l=f[f.length-1];return l.t+l.d}))+3,bez=bezetting(ins,-1),mt=m=>{const[a,b]=(m==='C'?'4/4':m).split('/').map(Number);return me(88,[a,Math.log2(b),24,8])},tp=f=>{const u=Math.round(6e7*f/bpm);return me(81,[u>>16,u>>8&255,u&255])},H=[[0,me(3,tk(naam))]],S=[];
- for(let c=0;c<keer;c++){const r=regelsVan(st,tx,c),z=zaal(st,r,koor[c]?r[koor[c]]:0,c===keer-1),b0=c*L*480;H.push([b0,mt(x.m)]);Object.keys(x.w||{}).forEach(i=>H.push([Math.round(b0+st[0][i][0].t*480),mt(x.w[i])]));let v=0;z.c.forEach((f,k)=>{if(f!==v){H.push([b0+k*120,tp(f)]);v=f}});H.push([b0+z.c.length*120,tp(1)])}
+ for(let c=0;c<keer;c++){const r=regelsVan(st,tx,c),z=zaal(st,r,c===keer-1),b0=c*L*480;H.push([b0,mt(x.m)]);Object.keys(x.w||{}).forEach(i=>H.push([Math.round(b0+st[0][i][0].t*480),mt(x.w[i])]));let v=0;z.c.forEach((f,k)=>{if(f!==v){H.push([b0+k*120,tp(f)]);v=f}});H.push([b0+z.c.length*120,tp(1)])}
  H.sort((a,b)=>a[0]-b[0]);let w=0;S.push(spoor(H.flatMap(([t,d])=>{const r=[...vl(t-w),...d];w=t;return r})));
  bez.forEach(([v,in_],ch)=>{const kan=ch>=9?ch+1:ch,d=[0,...me(3,tk(['Sopraan','Alt','Tenor','Bas'][v]+' '+INS[in_][0])),0,192+kan,INS[in_][5]],E=[];for(let c=0;c<keer;c++)zangklank(st[v]).forEach(n=>[n.m,...n.ex.map(y=>y.m)].forEach(m=>{const a=Math.round((c*L+n.t)*480),b=Math.round((c*L+n.t+n.u)*480);E.push([a,1,m+toon],[b,0,m+toon])}));
   E.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);let w=0;E.forEach(([t,aan,m])=>{d.push(...vl(t-w),(aan?144:128)+kan,m,aan?80:0);w=t});S.push(spoor(d))});
