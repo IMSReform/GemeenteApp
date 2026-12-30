@@ -1,6 +1,7 @@
 window.GEMEENTE={
  "v": 1,
  "bijgewerkt": "",
+ "test": 1,
  "contact": {},
  "berichten": [
   {
