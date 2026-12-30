@@ -491,6 +491,21 @@ button.dtk:active .kaart{transform:translateY(3px);box-shadow:inset 0 1.5px 0 va
 /* feedback in de testfase: oranje lipje aan de rechterrand */
 #fbk{position:fixed;z-index:105;right:0;top:44%;writing-mode:vertical-rl;padding:14px 5px;padding-right:calc(5px + env(safe-area-inset-right,0px));border-radius:10px 0 0 10px;font-size:13.5px;font-weight:700;line-height:1.2;color:#3a1c02;background:linear-gradient(90deg,#ffc56f,#f0a043);box-shadow:inset 1.5px 0 0 rgba(255,238,205,.85),-2px 2px 7px rgba(5,22,40,.24)}#fbk[hidden]{display:none}#fbk:active{filter:brightness(.94)}
 @media print{#fbk{display:none}}
+
+/* bladmuziek */
+.lknop{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-left:12px}
+.vel.vol.mvel .velkop{max-width:1040px}.vel.vol.mvel .vellijf>*{max-width:1000px}
+.mz h3{font-size:22px;line-height:1.2}.mw{color:var(--grijs);margin-top:4px}
+.mb{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--mist);padding:12px 0 10px}
+.mspeel{background:var(--link);color:#fff;min-height:44px;border-radius:22px;padding:0 18px}.donker .mspeel{color:#0c1a27}
+.mst{display:flex;align-items:center;background:var(--lucht);border-radius:22px;height:44px}.mst button{width:36px;height:44px;text-align:center;font-size:22px;color:var(--link)}.mst span{min-width:38px;text-align:center;font-weight:700;line-height:1.05;font-size:15px}.mst small{display:block;font-weight:400;font-size:11px;color:var(--grijs)}
+.mz .duo.vul{margin:0 0 14px}.mz .duo.vul button{padding-left:4px;padding-right:4px}
+.mblad{color:var(--inkt);min-height:200px}.mblad svg{display:block;width:100%;height:auto;overflow:visible}.mblad text,.mblad tspan{font-family:var(--ui)}
+.mlaad{color:var(--grijs);padding:40px 0;text-align:center}.mc{color:var(--grijs);font-size:14px;margin:18px 0 14px}
+.mblad g.mnu,.mblad g.mnu *{color:#d9730d;fill:#d9730d}.mblad g.mnu .verse *{fill:#d9730d}
+.mblad svg{color:inherit;fill:currentColor}.mblad .mNum{display:none}.mblad .syl{letter-spacing:-.012em}
+/* woorden van Jezus */
+.jz{color:var(--rood)}#druk .jz{color:inherit}
 </style>
 </head>
 <body>
@@ -526,7 +541,7 @@ function nuBewaren(){clearTimeout(svT);try{localStorage.setItem('gemeente',JSON.
 const S=(k,d)=>D[k]===undefined?d:D[k],zet=(k,v)=>{D[k]=v;bewaar()};
 addEventListener('pagehide',nuBewaren);document.addEventListener('visibilitychange',()=>{if(document.hidden)nuBewaren()});
 let mT;function meld(t,knop,fn){const m=$('#meld');m.innerHTML=`<span>${esc(t)}</span>`;if(knop){const b=document.createElement('button');b.textContent=knop;b.onclick=()=>{m.classList.remove('aan');fn()};m.append(b)}m.classList.add('aan');clearTimeout(mT);mT=setTimeout(()=>m.classList.remove('aan'),knop?6000:2600)}
-const J={},GD=window.GD=window.GD||{},DV='v45';
+const J={},GD=window.GD=window.GD||{},DV='v49';
 function script(u){return new Promise((g,f)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();g()};s.onerror=()=>{s.remove();f(new Error(u))};document.head.append(s)})}
 function data(u){const k=u.replace(/\.json$/,'');return J[k]||(J[k]=(GD[k]?Promise.resolve():script('data/'+k+'.js?'+DV).catch(()=>script('data/'+k+'.js'))).then(()=>{if(!GD[k])throw 0;return GD[k]}).catch(e=>{delete J[k];throw e}))}
 const geenNet='<div class="leeg"><b>Dit kon niet geladen worden</b>Controleer je internetverbinding en probeer het opnieuw.</div>';
@@ -628,12 +643,21 @@ const verzen=(h,v,w)=>h.filter(x=>x[0]!=='h'&&(!v||(x[0]>=v&&x[0]<=(w||v))));
 /* ---------- markeringen ---------- */
 const KL={y:'#f7ea5a',g:'#a6f09d',b:'#9fd3fb',p:'#f4b0ea',r:'#f8a8b0'};
 const merk=()=>D.m||(D.m={});
+/* woorden van Jezus: jezus.js zegt per vers welk deel (in duizendsten) Hij spreekt; hier zoeken we het echte begin en einde in deze vertaling */
+let JZ=null;
+function jezusDelen(t,k){if(!JZ||S('rood',1)===0)return[];const m=/^v:\w+:(\d+)\.(\d+)\.(\d+)$/.exec(k||''),ref=m&&m.slice(1).join('.');if(m&&JZ.x[ref])return JZ.x[ref].map(q=>{const y=new RegExp(q).exec(t);if(!y)return null;const g=y[1]!==undefined?y[1]:y[0],a=t.indexOf(g,y.index);return[a,a+g.length]}).filter(Boolean);
+ const r=m&&((JZ[m[1]]||{})[m[2]]||{})[m[3]];if(!r)return[];const L=t.length,u=[];
+ const punt=(f,begin)=>{if(begin?f<=3:f>=997)return begin?0:L;const d=f*L/1000,z=Math.max(30,L*.28);let best=-1,bs=1e9;
+  for(let i=1;i<L;i++){if(t[i-1]!==' '||Math.abs(i-d)>z)continue;const p=t[i-2],s=Math.abs(i-d)+(p===':'?(begin?-z:0):/[.?!;]/.test(p)?-z*.35:p===','?-z*.2:/[“‘"(]/.test(t[i])?-z:0);if(s<bs){bs=s;best=i}}
+  return best<0?Math.round(d):begin?best:best-1};
+ for(let i=0;i+1<r.length;i+=2){const a=punt(r[i],true),b=punt(r[i+1],false);if(b>a)u.push([a,b])}return u}
 function verf(t,key,refs=true,extra=[]){
  const ms=(key&&merk()[key])||[],fr=refs?vindRefs(t):[];extra.forEach(r=>{if(!fr.some(x=>x[0]<r[1]&&r[0]<x[1]))fr.push([r[0],r[1],r[2],r[3],r[4],r[5]])});
- if(!ms.length&&!fr.length)return esc(t);
- const cut=new Set([0,t.length]);ms.forEach(m=>{cut.add(Math.max(0,m.s));cut.add(Math.min(t.length,m.e))});fr.forEach(r=>{cut.add(r[0]);cut.add(r[1])});
+ const jz=jezusDelen(t,key);
+ if(!ms.length&&!fr.length&&!jz.length)return esc(t);
+ const cut=new Set([0,t.length]);ms.forEach(m=>{cut.add(Math.max(0,m.s));cut.add(Math.min(t.length,m.e))});fr.forEach(r=>{cut.add(r[0]);cut.add(r[1])});jz.forEach(r=>{cut.add(r[0]);cut.add(r[1])});
  const c=[...cut].sort((a,b)=>a-b);let h='';
- for(let i=0;i<c.length-1;i++){const a=c[i],b=c[i+1];let s=esc(t.slice(a,b));ms.forEach((m,j)=>{if(m.s<=a&&m.e>=b)s=`<mark class="${m.t==='h'?m.c:m.t}"${m.t==='n'?` data-n="${j}"`:''}>${s}</mark>`});
+ for(let i=0;i<c.length-1;i++){const a=c[i],b=c[i+1];let s=esc(t.slice(a,b));if(jz.some(r=>r[0]<=a&&r[1]>=b))s=`<span class="jz">${s}</span>`;ms.forEach((m,j)=>{if(m.s<=a&&m.e>=b)s=`<mark class="${m.t==='h'?m.c:m.t}"${m.t==='n'?` data-n="${j}"`:''}>${s}</mark>`});
   const r=fr.find(r=>r[0]<=a&&r[1]>=b);if(r)s=`<a class="ref" role="button" tabindex="0" data-r="${r.slice(2,6).join('.')}">${s}</a>`;h+=s}
  return h}
 const T0=new Map();/* sleutel -> [tekst, refs, extra] */
@@ -904,7 +928,7 @@ async function bijbel(b,c,v=0,w=0,stil=false){
  if(!stil)gesch({s:'b',b,c});B.b=b;B.c=c;B.klaar=true;const t=vt(),e=scherm('bijbel'),zelfde=stil&&$('.lees',e);zet('bb',[b,c]);
  const kp=kop(`<button class="kiezer" data-kies><span>${hn(b,c)}</span>${ic('neer')}</button>`,duoVt()+knopZ+knopL);
  if(!zelfde){e.innerHTML=kp+'<div class="kol"><div class="lees"><p style="padding:40px 0;color:var(--grijs)">Laden…</p></div></div>';if(!stil)e.scrollTop=0}
- let h;try{h=await hoofdstuk(t,b,c)}catch(x){if(B.b===b&&B.c===c){e.innerHTML=kp+`<div class="kol">${geenNet}<div style="text-align:center"><button class="knop" data-opnieuw>Opnieuw proberen</button></div></div>`}return}
+ if(!JZ)JZ=await data('jezus.json').catch(()=>null);let h;try{h=await hoofdstuk(t,b,c)}catch(x){if(B.b===b&&B.c===c){e.innerHTML=kp+`<div class="kol">${geenNet}<div style="text-align:center"><button class="knop" data-opnieuw>Opnieuw proberen</button></div></div>`}return}
  if(B.b!==b||B.c!==c||vt()!==t)return;const sc=e.scrollTop;
  e.innerHTML=kp+`<div class="kol"><h2 class="hoofdstuk">${hn(b,c)}</h2>${S('tipvers')?'':`<div class="tip" style="margin:0 0 14px"><span>Tik op een vers voor de kruisreferenties, om te markeren of een notitie te maken.</span><button class="rond" data-tipvers aria-label="Sluiten">${ic('x')}</button></div>`}<div class="lees">${h.map(x=>{if(x[0]==='h')return`<h3 class="tk">${esc(x[1])}</h3>`;const r=b+'.'+c+'.'+x[0],kl=vk()[r],k='v:'+t+':'+r,s=tk(x[1],k,false);return`<div class="vs" data-v="${x[0]}" id="v${x[0]}"><i>${x[0]}</i><span data-k="${k}">${kl?`<mark class="${kl}">${s}</mark>`:s}</span>${vn()[r]?`<em aria-label="Notitie">${ic('notitie')}</em>`:''}</div>`}).join('')}</div>
  <div class="blader">${b||c>1?`<button data-ga="${c>1?b+'.'+(c-1):(b-1)+'.'+VC[b-1].length}">${c>1?hn(b,c-1):hn(b-1,VC[b-1].length)}</button>`:''}${b<65||c<VC[b].length?`<button data-ga="${c<VC[b].length?b+'.'+(c+1):(b+1)+'.1'}">${c<VC[b].length?hn(b,c+1):hn(b+1,1)}</button>`:''}</div><div class="plek"></div><div class="meer"></div></div>`;
@@ -1183,6 +1207,72 @@ function gVel(){const o=vel({titel:'Synchroniseren met Google',lijf:''});o.gsync
 const gRij=()=>{const e=$('[data-gsync] small');if(e)e.textContent=gTekst()};
 function gStart(){if(!gAan())return;if(gNet){gSync(true);gVel()}else gVers().then(()=>{gMeld('');gSync()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(gOk()&&sScan(D,Date.now()).vuil){nuBewaren();gSync()}}else if(!D.sy||Date.now()-D.sy.t>6e4)gVers().then(()=>gSync())});addEventListener('online',()=>gSync())}
+/* ---------- bladmuziek: noten staan als korte tekst in data/noten.js; Verovio tekent ze, de browser speelt ze ---------- */
+let NT=null,VRV=null;
+const mDU={w:4,h:2,q:1,e:.5,s:.25},mKR='FCGDAEB',mMO='BEADGCF',mHT={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const heeftNoten=n=>!!NT&&!!(NT.l[n]||NT.l[NT.w[n]]);
+function notenVan(n){if(NT.l[n])return{x:NT.l[n],van:n,tx:NT.l[n].tx};const v=NT.w[n];return{x:NT.l[v],van:v,tx:NT.t[n]||[]}}
+/* één stem als maten met noten: {l letter, o octaaf, a teken, d duur, m midi, v bij vorige lettergreep, t begin} */
+function stemmen(x){return x.v.map(s=>{let t=0;return s.split(/\s\|\|?\s/).map(mt=>mt.trim().split(/\s+/).map(q=>{const r=/^([A-Grx])([#bn]?)(\d?)((?:\+[A-G][#bn]?\d)*)([whqes])(\.?)(_?)$/.exec(q),d=mDU[r[5]]*(r[6]?1.5:1);
+ const nt=(l,a,o)=>{const al=a==='#'?1:a==='b'?-1:a==='n'?0:tk_(x,l);return{l,o:+o,a,al,m:12*(+o+1)+mHT[l]+al}},st=r[1]==='r'||r[1]==='x';
+ const n={...(st?{l:'r',leeg:r[1]==='x',m:0,al:0}:nt(r[1],r[2],r[3])),ex:[...r[4].matchAll(/\+([A-G])([#bn]?)(\d)/g)].map(q=>nt(q[1],q[2],q[3])),w:r[5],p:r[6],v:!!r[7],d,t};t+=d;return n}))})}
+const lgr=t=>t.split(/\s+/).flatMap(w=>{const s=w.split('-');return s.map((y,i)=>[y,s.length===1?'':i===0?'i':i===s.length-1?'t':'m'])});
+const tk_=(x,l)=>mKR.slice(0,Math.max(x.k,0)).includes(l)?1:mMO.slice(0,Math.max(-x.k,0)).includes(l)?-1:0,mMT=m=>m==='C'?'meter.count="4" meter.unit="4" meter.sym="common"':`meter.count="${m.split('/')[0]}" meter.unit="${m.split('/')[1]}"`;
+function mei(x,tx,st,sb_=[]){const zs=[...x.v[0].matchAll(/\s(\|\|?)\s/g)].map(m=>m[1]),DUR={w:1,h:2,q:4,e:8,s:16},G=['s','f','n'];
+ const sig=x.k>0?x.k+'s':x.k<0?-x.k+'f':'0',mt=mMT(x.m);
+ const T=tx.map(lgr),c=[0,0,0,0];let li=0,b='',ach=/\/8$/.test(x.m);
+ st[0].forEach((_,i)=>{if(x.w&&x.w[i])ach=/\/8$/.test(x.w[i]);const sl=[],laag=k=>{const N=st[k][i];let uit='',bk=false;const st_={},t0=ach?N[0].t:0,sl_=n=>Math.floor((n.t-t0)/(ach?1.5:1)+1e-6),sb=(n,q)=>!!q&&n.d<1&&q.d<1&&n.l!=='r'&&q.l!=='r'&&sl_(n)===sl_(q);N.forEach((n,j)=>{const id=`n${k}_${c[k]++}`,pv=N[j-1],nx=N[j+1];n.id=id;
+    const acc=n=>{const sk=n.l+n.o,vk=n.al-((sk in st_)?st_[sk]:tk_(x,n.l));if(vk)st_[sk]=n.al;return vk?`<accid accid="${n.al>0?'s':n.al<0?'f':'n'}"/>`:n.al?`<accid accid.ges="${n.al>0?'s':'f'}"/>`:''},ac=n.l==='r'?'':acc(n);
+    if(j===0&&n.v&&i){const q=st[k][i-1];sl.push([q[q.length-1].id,id,k%2?'below':'above'])}
+    let ly='';if(k===0&&n.l!=='r'&&!n.v){ly=T.map((t,v)=>{const s=t[li];return s?`<verse n="${v+1}"><syl${s[1]?` wordpos="${s[1]}"`:''}${s[1]==='i'||s[1]==='m'?' con="d"':''}>${esc((li===0&&T.length>1?v+1+'. ':'')+s[0].replace("‑","-").replace(/('\w?)‿/g,'$1\u00a0'))}</syl></verse>`:''}).join('');li++}
+    if(nx&&nx.v&&!n.v&&!(sb(n,nx)&&!(N[j+2]&&N[j+2].v))){let e=j+1;while(N[e+1]&&N[e+1].v)e++;sl.push([id,`n${k}_${c[k]-1+e-j}`,k%2?'below':'above'])}
+    const open=bk,kl=sb(n,nx);if(kl&&!bk){uit+='<beam>';bk=true}
+    uit+=n.l==='r'?`<${n.leeg?'space':'rest'} xml:id="${id}" dur="${DUR[n.w]}"${n.p?' dots="1"':''}/>`:n.ex.length?`<chord xml:id="${id}" dur="${DUR[n.w]}"${n.p?' dots="1"':''} stem.dir="${k%2?'down':'up'}"><note pname="${n.l.toLowerCase()}" oct="${n.o}">${ac}</note>${n.ex.map(q=>`<note pname="${q.l.toLowerCase()}" oct="${q.o}">${acc(q)}</note>`).join('')}${ly}</chord>`:`<note xml:id="${id}" pname="${n.l.toLowerCase()}" oct="${n.o}" dur="${DUR[n.w]}"${n.p?' dots="1"':''} stem.dir="${k%2?'down':'up'}">${ac}${ly}</note>`;
+    if(open&&!kl){uit+='</beam>';bk=false}});return uit};
+  const s1=`<staff n="1"><layer n="1">${laag(0)}</layer><layer n="2">${laag(1)}</layer></staff>`,s2=`<staff n="2"><layer n="1">${laag(2)}</layer><layer n="2">${laag(3)}</layer></staff>`,slot=i===st[0].length-1;
+  if(sb_.includes(i))b+='<sb/>';
+  if(x.w&&x.w[i])b+=`<scoreDef ${mMT(x.w[i])}/>`;
+  b+=`<measure n="${i+1}" metcon="false" right="${slot?'end':zs[i]==='||'?'dbl':'single'}">${s1}${s2}${sl.map(q=>`<slur startid="#${q[0]}" endid="#${q[1]}" curvedir="${q[2]}"/>`).join('')}</measure>`});
+ return`<?xml version="1.0" encoding="UTF-8"?><mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0"><meiHead><fileDesc><titleStmt><title/></titleStmt><pubStmt/></fileDesc></meiHead><music><body><mdiv><score><scoreDef keysig="${sig}" ${mt}><staffGrp symbol="brace" bar.thru="false"><staffDef n="1" lines="5" clef.shape="G" clef.line="2"/><staffDef n="2" lines="5" clef.shape="F" clef.line="4"/></staffGrp></scoreDef><section>${b}</section></score></mdiv></body></music></mei>`}
+function tekenaar(){return VRV||(VRV=script('data/verovio.js?6.5').catch(()=>script('data/verovio.js')).then(()=>new Promise(g=>{const m=window.verovio.module,k=()=>g(new window.verovio.toolkit());if(m.calledRun)k();else m.onRuntimeInitialized=k})).catch(e=>{VRV=null;throw e}))}
+/* geluid: een zachte orgelklank, zonder geluidsbestanden */
+let AC=null,SP=null;
+/* verbonden noten van dezelfde hoogte klinken als één noot */
+const klank=s=>{const o=[];s.flat().forEach(n=>{const p=o[o.length-1];if(n.v&&p&&p.l!=='r'&&n.m===p.m&&!n.ex.length&&!p.ex.length)p.d+=n.d;else o.push({...n})});return o};
+function speelStop(){if(!SP)return;const s=SP;SP=null;clearInterval(s.iv);s.g.gain.cancelScheduledValues(AC.currentTime);s.g.gain.setTargetAtTime(0,AC.currentTime,.04);setTimeout(()=>{s.o.forEach(o=>{try{o.stop()}catch(e){}});s.g.disconnect()},300);s.klaar()}
+function speel(st,{bpm,toon,aan,nu,klaar}){speelStop();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const sp=60/bpm,t0=AC.currentTime+.15,g=AC.createGain(),k=AC.createDynamicsCompressor();g.gain.value=.9;g.connect(k);k.connect(AC.destination);
+ const golf=AC.createPeriodicWave(new Float32Array(9),new Float32Array([0,1,.5,.22,.3,.05,.08,0,.06])),o=[],R=[];let eind=0;
+ st.forEach((s,v)=>s.flat().forEach(n=>{const a=t0+n.t*sp,b=a+n.d*sp;eind=Math.max(eind,b);R.push([a,b,n.id])}));
+ st.forEach((s,v)=>klank(s).forEach(n=>{const a=t0+n.t*sp,b=a+n.d*sp;if(n.l==='r'||!aan(v))return;[n.m,...n.ex.map(y=>y.m)].forEach(nm=>{const q=AC.createOscillator(),e=AC.createGain(),h=.17;q.setPeriodicWave(golf);q.frequency.value=440*Math.pow(2,(nm+toon-69)/12);
+  e.gain.setValueAtTime(0,a);e.gain.linearRampToValueAtTime(h,a+.03);e.gain.setValueAtTime(h*.92,Math.max(a+.031,b-.07));e.gain.linearRampToValueAtTime(0,b-.005);q.connect(e);e.connect(g);q.start(a);q.stop(b+.02);o.push(q)})}));
+ const s=SP={g,o,klaar:()=>{nu([]);klaar()},iv:setInterval(()=>{const t=AC.currentTime;if(t>eind+.1){speelStop();return}nu(R.filter(r=>r[0]<=t&&t<r[1]).map(r=>r[2]))},60)}}
+function midi(st,x,bpm,toon,naam){const vl=n=>{const r=[n&127];while(n>>=7)r.unshift(n&127|128);return r},u4=n=>[n>>>24,n>>16&255,n>>8&255,n&255],tk=s=>[...new TextEncoder().encode(s)],spoor=b=>[...tk('MTrk'),...u4(b.length+4),...b,0,255,47,0],me=(t,d)=>[0,255,t,...vl(d.length),...d];
+ const us=Math.round(6e7/bpm),[a,b]=(x.m==='C'?'4/4':x.m).split('/').map(Number),S=[spoor([...me(3,tk(naam)),...me(81,[us>>16,us>>8&255,us&255]),...me(88,[a,Math.log2(b),24,8]),...Object.keys(x.w||{}).slice(0,1).flatMap(i=>{const[c,d]=x.w[i].split('/').map(Number),r=me(88,[c,Math.log2(d),24,8]);return[...vl(Math.round(st[0][i][0].t*480)),...r.slice(1)]})])];
+ st.forEach((s,v)=>{const d=[...me(3,tk(['Sopraan','Alt','Tenor','Bas'][v])),0,192+v,19];let w=0;klank(s).forEach(n=>{const D=Math.round(n.d*480);if(n.l==='r'){w+=D;return}const M=[n.m,...n.ex.map(y=>y.m)];M.forEach((m,i)=>d.push(...vl(i?0:w),144+v,m+toon,80));M.forEach((m,i)=>d.push(...vl(i?0:D),128+v,m+toon,0));w=0});S.push(spoor(d))});
+ return new Uint8Array([...tk('MThd'),0,0,0,6,0,1,0,5,1,224,...S.flat()])}
+async function bladmuziek(n){const L=LD.find(y=>y[0]===n);if(!L||!heeftNoten(n))return;const{x,van,tx}=notenVan(n),st=stemmen(x);let stem=-1,bpm=x.t,toon=0,laatst='',wacht;
+ const naam=`Lied ${n}`,o=vel({vol:true,naam:'bladmuziek',her:()=>bladmuziek(n),titel:naam,sluit:()=>{speelStop();ob.disconnect();ro.disconnect();clearTimeout(wacht)},lijf:`<div class="mz"><h3>${esc(L[1])}</h3>${van!==n?`<p class="mw">Op de wijze van lied ${van}</p>`:''}
+ <div class="mb"><button class="pil mspeel" data-sp></button><div class="mst"><button data-t="-6" aria-label="Langzamer">−</button><span data-te></span><button data-t="6" aria-label="Sneller">+</button></div><div class="mst"><button data-h="-1" aria-label="Halve toon lager">−</button><span data-ho></span><button data-h="1" aria-label="Halve toon hoger">+</button></div></div>
+ <div class="duo vul">${['Alle','Sopraan','Alt','Tenor','Bas'].map((s,i)=>`<button data-v="${i-1}">${s}</button>`).join('')}</div>
+ <div class="mblad" role="img" aria-label="Bladmuziek van lied ${n}"><p class="mlaad">De noten worden getekend…</p></div><p class="mc">${[x.c&&'Muziek: '+esc(x.c),x.b&&esc(x.b),'Opnieuw gezet uit Gezangen Zions. Getekend met Verovio.'].filter(Boolean).join('<br>')}</p><button class="pil" data-mi>MIDI bewaren</button></div>`});
+ o.e.classList.add('mvel');const q=s=>$(s,o.lijf),blad=q('.mblad');
+ const knop=()=>{q('[data-sp]').textContent=SP?'Stop':'Speel af';q('[data-te]').innerHTML=`<small>Tempo</small>${bpm}`;q('[data-ho]').innerHTML=`<small>Toon</small>${toon>0?'+':''}${toon}`;$$('[data-v]',o.lijf).forEach(b=>b.classList.toggle('aan',+b.dataset.v===stem));$$('[data-v]',o.lijf).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===stem));blad.dataset.s=stem};
+ const teken=async()=>{if(!o.e.isConnected)return;const w=blad.clientWidth;if(!w)return;const s=Math.round((w<600?34:42)*S('letter',18)/18),sl=[w,s,toon].join();if(sl===laatst)return;laatst=sl;try{const v=await tekenaar();if(sl!==laatst)return;
+   v.setOptions({pageWidth:Math.round(w*100/s),pageHeight:60000,adjustPageHeight:true,scale:s,breaks:'auto',header:'none',footer:'none',pageMarginLeft:0,pageMarginRight:0,pageMarginTop:20,pageMarginBottom:20,svgViewBox:true,lyricSize:4,lyricWordSpace:2.6,lyricTopMinMargin:3,spacingSystem:9,spacingStaff:9,justifyVertically:false,mnumInterval:0,condense:'none',transpose:toon?String(toon):'',svgRemoveXlink:true});
+   /* de regels lopen zoals in het boek; past een regel niet op het scherm, dan wordt die regel gelijk verdeeld */
+   v.setOptions({breaks:'none',pageWidth:100000});v.loadData(mei(x,tx,st));const d=document.createElement('div');d.style.cssText='position:absolute;visibility:hidden;width:0;height:0;overflow:hidden';d.innerHTML=v.renderToSVG(1);blad.append(d);
+   const br=$$('.measure',d).map(m=>$('.staff path',m).getBBox().width);d.remove();const kop=1000+Math.abs(x.k)*170,vol=w*1000/s,sb=[];let a=0;
+   (x.r||[br.length]).forEach(n=>{const g=br.slice(a,a+n),t=g.reduce((p,q)=>p+q,0);if(a)sb.push(a);let k=Math.min(n,Math.max(1,Math.ceil((t+(a?kop:0))/(vol*1.12))));
+    for(;k>1&&k<=n;k++){const doel=t/k,p=[];let q=0,h=1;for(let i=0;i<n;i++){if(i&&h<k&&q+g[i]/2>doel*h){p.push(i);h++}q+=g[i]}const e=[0,...p,n];if(k===n||e.slice(1).every((z,i)=>g.slice(e[i],z).reduce((p,q)=>p+q,0)+kop<vol*1.15)){p.forEach(i=>sb.push(a+i));break}}a+=n});
+   v.setOptions({breaks:'encoded',pageWidth:Math.round(w*100/s)});v.loadData(mei(x,tx,st,sb));blad.innerHTML=v.renderToSVG(1)}catch(e){laatst='';blad.innerHTML=geenNet}};
+ const later=()=>{clearTimeout(wacht);wacht=setTimeout(teken,160)},ob=new MutationObserver(later),ro=new ResizeObserver(later);ob.observe(document.documentElement,{attributes:true,attributeFilter:['style']});ro.observe(blad);
+ const start=()=>{speel(st,{bpm,toon,aan:v=>stem<0||stem===v,nu:ids=>{$$('.mnu',blad).forEach(e=>{if(!ids.includes(e.id))e.classList.remove('mnu')});let y=null;ids.forEach(i=>{const e=blad.querySelector('#'+i);if(e){e.classList.add('mnu');if(i[1]==='0')y=e}});
+   if(y){const s=y.closest('.system');if(s&&s!==start.s){start.s=s;const r=s.getBoundingClientRect(),v=o.lijf.getBoundingClientRect(),b=q('.mb').offsetHeight+10;if(r.top<v.top+b||r.bottom>v.bottom-90)o.lijf.scrollBy({top:r.top-v.top-b,behavior:'smooth'})}}},klaar:knop});start.s=null;knop()};
+ o.lijf.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,loopt=!!SP;if('sp'in d){if(loopt)speelStop();else start();knop();return}
+  if('mi'in d){const f=new File([midi(st,x,bpm,toon,`${naam} - ${L[1]}`)],`Gezangen Zions ${n}.mid`,{type:'audio/midi'});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches)navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}return}
+  if(d.t)bpm=Math.max(40,Math.min(200,bpm+ +d.t));if(d.h){toon=Math.max(-6,Math.min(6,toon+ +d.h));teken()}if(d.v)stem=+d.v;if(loopt)start();knop()};
+ knop();teken()}
 const letters=()=>Promise.race([Promise.all([document.fonts.load('18px Roboto'),document.fonts.load('700 18px Agenor')]).catch(()=>{}),new Promise(r=>setTimeout(r,1200))]);
 /* ---------- EGW boeken ---------- */
 const BK={pp:['Patriarchen en Profeten','Genesis tot Samuël','#154d7d'],pk:['Profeten en Koningen','Koningen tot Maleachi','#1d5f6e'],da:['De Wens der Eeuwen','De evangeliën','#0b2f52'],aa:['Van Jeruzalem tot Rome','Handelingen en de brieven','#3c5a83'],gc:['De Grote Strijd','Kerkgeschiedenis en Openbaring','#2a3550'],col:['Lessen uit het leven van alledag','De gelijkenissen van Jezus','#2f7187'],mb:['Gedachten van de Berg der Zaligsprekingen','Mattheüs 5 tot 7','#4a6f94'],sc:['Schreden naar Christus','Van zondaar tot heerlijkheid','#1f6aa5'],lde:['Jezus komt','De laatste gebeurtenissen','#43506b']};
@@ -1302,11 +1392,11 @@ function naarVraag(n,dag){const v=$('#lq'+n);if(!v)return;let d=v;if(dag){while(
 let LD=null;const fav=()=>D.fav||(D.fav=[]);
 const Z={n:null};let wl=null;function waakUit(){if(wl){wl.release().catch(()=>{});wl=null}}
 async function liedKlaar(){const e=scherm('lied');if($('.zk',e))return true;const kp=`<header class="kop"><div><button class="rond terug" data-lijst aria-label="Alle liederen" hidden>${ic('terug')}</button><label class="zoekveld">${ic('zoek')}<input type="search" enterkeyhint="go" autocomplete="off" placeholder="Nummer, titel of regel" aria-label="Spring naar een lied"></label><button class="rond" data-f aria-label="Favoriet" hidden>${ic('ster')}</button></div></header>`;
- try{LD=LD||await data('liederen.json')}catch(x){e.innerHTML=kop('<h1>Gezangen Zions</h1>','')+`<div class="kol">${geenNet}</div>`;start.lied=0;return false}
+ try{LD=LD||await data('liederen.json');NT=NT||await data('noten.json').catch(()=>null)}catch(x){e.innerHTML=kop('<h1>Gezangen Zions</h1>','')+`<div class="kol">${geenNet}</div>`;start.lied=0;return false}
  if($('.zk',e))return true;e.innerHTML=kp+'<div class="kol zk"></div>';const inp=$('input',e);let zt;
  inp.oninput=()=>{clearTimeout(zt);zt=setTimeout(()=>{if(inp.value.trim())zoekLied(inp.value);else if(Z.n)liedToon(Z.n,true);else liedLijst()},90)};
  inp.onkeydown=v=>{if(v.key==='Enter'){v.preventDefault();clearTimeout(zt);const q=inp.value.trim();if(!q)return;const l=vindLied(q);if(l[0])liedToon(l[0][0])}};
- e.onclick=v=>{const b=v.target.closest('button');if(!b)return;const d=b.dataset;if('lijst'in d)liedLijst();else if(d.s){zet('zs',d.s);D.zsc=0;liedLijst()}else if(d.n)liedToon(+d.n);else if(d.g)liedToon(Z.n+ +d.g);else if('pres'in d)presenteer(Z.n);
+ e.onclick=v=>{const b=v.target.closest('button');if(!b)return;const d=b.dataset;if('lijst'in d)liedLijst();else if(d.s){zet('zs',d.s);D.zsc=0;liedLijst()}else if(d.n)liedToon(+d.n);else if(d.g)liedToon(Z.n+ +d.g);else if('pres'in d)presenteer(Z.n);else if('blad'in d)bladmuziek(Z.n);
   else if('f'in d){const f=fav(),i=f.indexOf(Z.n);if(i<0)f.push(Z.n);else f.splice(i,1);bewaar();liedKop();meld(i<0?'Bewaard bij favorieten':'Weggehaald bij favorieten')}};
  e.addEventListener('scroll',()=>{if(!Z.n&&!inp.value)D.zsc=e.scrollTop},{passive:true});return true}
 /* zoekt in titel, coupletten en refrein; leestekens en accenten tellen niet mee */
@@ -1321,7 +1411,7 @@ function zoekLied(t){const e=scherm('lied'),l=vindLied(t);$('.zk',e).innerHTML=l
 async function liedLijst(){if(!await liedKlaar())return;const e=scherm('lied'),s=S('zs','nr');Z.n=null;zet('zn',null);waakUit();$('input',e).value='';liedKop();let l=LD;if(s==='fav')l=LD.filter(x=>fav().includes(x[0]));if(s==='az')l=[...LD].sort((a,b)=>a[1].replace(/^\W+/,'').localeCompare(b[1].replace(/^\W+/,''),'nl'));
  $('.zk',e).innerHTML=`<h1 class="zkt">Gezangen Zions</h1><div class="duo vul">${[['nr','Nummer'],['az','A tot Z'],['fav','Favorieten']].map(x=>`<button data-s="${x[0]}" class="${s===x[0]?'aan':''}">${x[1]}</button>`).join('')}</div>`+(l.length?`<div class="rijen drie">${liedRij(l)}</div>`:'<div class="leeg"><b>Nog geen favorieten</b>Tik bij een lied op de ster om het hier te bewaren.</div>');e.scrollTop=S('zsc',0);kopLos(e);weg()}
 async function liedToon(n,stil=false){if(!await liedKlaar())return;const x=LD.find(y=>y[0]===n);if(!x)return;const e=scherm('lied'),i=$('input',e);if(!stil){i.value='';i.blur();gesch({s:'z',n})}Z.n=n;zet('zn',n);liedKop();
- $('.zk',e).innerHTML=`<div class="liedk"><div class="liednr">${n}</div><button class="pil" data-pres>${ic('scherm')}Presenteren</button></div><h1 class="liedt">${esc(x[1])}</h1><div class="lees lied">${x[2].map((v,j)=>`<div class="cp"><b>${v[0]}</b><span>${esc(v[1])}</span></div>${x[3]&&!j?`<div class="co">${esc(x[3])}</div>`:''}`).join('')}</div><div class="blader">${n>1?`<button data-g="-1">Lied ${n-1}</button>`:''}${n<LD.length?`<button data-g="1">Lied ${n+1}</button>`:''}</div>`;e.scrollTop=0;kopLos(e);weg();
+ $('.zk',e).innerHTML=`<div class="liedk"><div class="liednr">${n}</div><div class="lknop">${heeftNoten(n)?`<button class="pil" data-blad>${ic('lied')}Bladmuziek</button>`:''}<button class="pil" data-pres>${ic('scherm')}Presenteren</button></div></div><h1 class="liedt">${esc(x[1])}</h1><div class="lees lied">${x[2].map((v,j)=>`<div class="cp"><b>${v[0]}</b><span>${esc(v[1])}</span></div>${x[3]&&!j?`<div class="co">${esc(x[3])}</div>`:''}`).join('')}</div><div class="blader">${n>1?`<button data-g="-1">Lied ${n-1}</button>`:''}${n<LD.length?`<button data-g="1">Lied ${n+1}</button>`:''}</div>`;e.scrollTop=0;kopLos(e);weg();
  if(!wl)try{if(navigator.wakeLock&&tab==='lied')wl=await navigator.wakeLock.request('screen')}catch(z){}}
 /* presentatie: een sheet per couplet, met het koor na elk couplet */
 let PR=null;
@@ -1410,6 +1500,7 @@ function instellingen(){const o=vel({titel:'Instellingen',lijf:''});const teken=
  <label class="zet"><span>Jouw gemeente<small>Staat dan vooraan in het rooster</small></span><select data-ge><option value="">Alle</option>${[...new Set(inhoud().agenda.filter(x=>x.soort==='dienst').flatMap(x=>(x.taken||[]).map(t=>t[0])))].map(g=>`<option ${mijnG()===g?'selected':''}>${esc(g)}</option>`).join('')}</select></label>
  <label class="zet"><span>Jouw naam in het rooster<small>Dan zie je meteen wanneer je aan de beurt bent</small></span><input data-nm value="${esc(S('naam',''))}" placeholder="Zoals in het rooster"></label>
  <label class="zet"><span>Dagtekst bij het openen<small>Elke dag één keer een Bijbeltekst in beeld</small></span><input type="checkbox" data-dtaan ${S('dtaan')?'checked':''} style="width:24px;height:24px"></label>
+ <label class="zet"><span>Woorden van Jezus in rood<small>In de Bijbel</small></span><input type="checkbox" data-rood ${S('rood',1)===0?'':'checked'} style="width:24px;height:24px"></label>
  ${Object.keys(TR).map(t=>`<div class="zet"><span>${TR[t][1]}<small>${of[t]?'Staat op dit apparaat':'Bewaren om te zoeken en zonder internet te lezen'}</small></span>${of[t]?'':`<button class="pil" data-dl="${t}">Bewaren</button>`}</div>`).join('')}
  <button class="zet" data-gsync><span>Synchroniseren met Google<small data-gst>${esc(gTekst())}</small></span>${ic('verder')}</button>
  <div class="zet"><span>Back-up<small>Je notities, markeringen en favorieten</small></span><button class="pil" data-bu>Opslaan</button><button class="pil" data-te>Terugzetten</button></div>
@@ -1419,7 +1510,7 @@ function instellingen(){const o=vel({titel:'Instellingen',lijf:''});const teken=
  ${inhoud().test?`<button class="zet" data-fbg><span>Feedback geven<small>${(D.fb||[]).length?(D.fb.length===1?'1 opmerking bewaard':D.fb.length+' opmerkingen bewaard'):'Help mee de app beter te maken'}</small></span>${ic('verder')}</button><label class="zet"><span>Feedbackknop aan de zijkant</span><input type="checkbox" data-fbz ${S('fbuit')?'':'checked'} style="width:24px;height:24px"></label>`:''}
  <button class="zet" data-over><span>Contact en over deze app<small>Adres, website, YouTube en podcast</small></span>${ic('verder')}</button><input type="file" accept="application/json,.json" hidden>`};teken();
  const locatie=async t=>{if(t)t.disabled=true;try{await haalLocatie();zet('plaats',HIER);tekenAgenda();meld('Zonsondergang voor je huidige locatie')}catch(e){meld(e&&e.code===1?'Je locatie is niet toegestaan. Zet die aan bij de instellingen van je telefoon of browser.':'Je locatie is niet gevonden. Probeer het nog eens of kies een plaats.')}teken()};
- o.lijf.addEventListener('change',e=>{const t=e.target;if('pl'in t.dataset){if(t.value===HIER)locatie(t);else{zet('plaats',t.value);tekenAgenda();teken()}}if('ge'in t.dataset){zet('gem',t.value);tekenAgenda()}if('fbz'in t.dataset){zet('fbuit',t.checked?0:1);fbKnop()}if('dtaan'in t.dataset)zet('dtaan',t.checked?1:0);if('nm'in t.dataset){zet('naam',t.value.trim());tekenAgenda()}
+ o.lijf.addEventListener('change',e=>{const t=e.target;if('pl'in t.dataset){if(t.value===HIER)locatie(t);else{zet('plaats',t.value);tekenAgenda();teken()}}if('ge'in t.dataset){zet('gem',t.value);tekenAgenda()}if('rood'in t.dataset){zet('rood',t.checked?1:0);if(B.klaar)bijbel(B.b,B.c,0,0,true)}if('fbz'in t.dataset){zet('fbuit',t.checked?0:1);fbKnop()}if('dtaan'in t.dataset)zet('dtaan',t.checked?1:0);if('nm'in t.dataset){zet('naam',t.value.trim());tekenAgenda()}
   if(t.type==='file'&&t.files[0])t.files[0].text().then(x=>{const n=JSON.parse(x);if(!n||n.app!=='gemeente')throw 0;const h=D.gh,cs=D.gsl;D=n.data;delete D.sy;if(h)D.gh=h;if(cs)D.gsl=cs;nuBewaren();location.reload()}).catch(()=>meld('Dit is geen back-up van deze app'))});
  o.lijf.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('fbg'in d){o.dicht();(D.fb||[]).length?fbLijst():feedback()}if('gcode'in d){if(NM)vraag('Namen en verjaardagen weer verbergen op dit apparaat?','Verbergen',async()=>{delete D.gsl;nuBewaren();await zetInhoud(GR);ververs();teken()});else codeVel(teken)}if('l'in d){zet('letter',18);maat(18);teken()}if(d.th){zet('thema',d.th);pas();teken()}
   if(d.dl){b.disabled=true;b.textContent='Bezig…';try{await bijbelKlaar(d.dl);meld('De '+TR[d.dl][1]+' staat nu op dit apparaat')}catch(x){meld('Bewaren is niet gelukt. Controleer je verbinding.')}teken()}
