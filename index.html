@@ -517,6 +517,15 @@ button.dtk:active .kaart{transform:translateY(3px);box-shadow:inset 0 1.5px 0 va
 /* presenteren met melodie */
 #pres .pb .pmel{width:auto;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:22px;font-weight:600;color:#cfdae8}#pres .pb .pmel span{min-width:0;white-space:nowrap}#pres .pb .pmel.aan{background:#fff;color:#144a78}
 @media(orientation:portrait){#pres .pb .pmel{position:absolute;left:14px;top:calc(var(--st) + 10px);background:#1d3552}}
+/* afspelen bij de liedtekst */
+.lspeel{position:sticky;top:calc(58px + var(--st));z-index:14;background:var(--mist);display:flex;align-items:center;gap:8px;margin:-10px -20px 14px;padding:10px 20px}
+.lspeel .mspeel{min-width:92px;font-size:15px}.ldrop{position:relative}.ldrop>.pil{min-height:44px;border-radius:22px;display:flex;align-items:center;gap:4px;padding:0 10px 0 15px;font-size:15px;white-space:nowrap}.ldrop>.pil svg{width:18px;height:18px}
+.lmenu{position:absolute;left:0;top:50px;min-width:178px;background:var(--wit);border-radius:16px;box-shadow:0 10px 34px rgba(8,28,48,.22);padding:6px;z-index:5}.lmenu[hidden]{display:none}.lmenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 14px 0 10px;border-radius:11px;text-align:left;font-size:16px}.lmenu i{width:20px;height:20px;color:var(--link);opacity:0}.lmenu i svg{width:20px;height:20px}.lmenu [aria-pressed=true]{font-weight:700}.lmenu [aria-pressed=true] i{opacity:1}
+.rg{border-radius:7px;transition:background .25s,box-shadow .25s}.rg.nu{background:var(--lucht);box-shadow:0 0 0 5px var(--lucht);color:var(--link)}
+.lspeel .mspeel{text-align:center}
+/* kop van een lied: nummer en bladeren links, bladmuziek en presenteren rechts */
+.liedk{margin:16px 0 10px}.zk .liedk .liednr{font-size:calc(42px*var(--s));margin:0}.liedk .bl2r{gap:12px}.lknop{flex-wrap:nowrap;gap:4px}.lknop .rond{background:var(--lucht)}.liedt{margin-bottom:18px}
+@media(max-width:359px){.lspeel{gap:5px}.lspeel .mspeel{min-width:0;padding:0 14px}.lspeel .mst span{min-width:30px}.lspeel .mst button{width:33px}.ldrop>.pil{padding:0 8px 0 12px}}
 </style>
 </head>
 <body>
@@ -552,7 +561,7 @@ function nuBewaren(){clearTimeout(svT);try{localStorage.setItem('gemeente',JSON.
 const S=(k,d)=>D[k]===undefined?d:D[k],zet=(k,v)=>{D[k]=v;bewaar()};
 addEventListener('pagehide',nuBewaren);document.addEventListener('visibilitychange',()=>{if(document.hidden)nuBewaren()});
 let mT;function meld(t,knop,fn){const m=$('#meld');m.innerHTML=`<span>${esc(t)}</span>`;if(knop){const b=document.createElement('button');b.textContent=knop;b.onclick=()=>{m.classList.remove('aan');fn()};m.append(b)}m.classList.add('aan');clearTimeout(mT);mT=setTimeout(()=>m.classList.remove('aan'),knop?6000:2600)}
-const J={},GD=window.GD=window.GD||{},DV='v52';
+const J={},GD=window.GD=window.GD||{},DV='v53';
 function script(u){return new Promise((g,f)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();g()};s.onerror=()=>{s.remove();f(new Error(u))};document.head.append(s)})}
 function data(u){const k=u.replace(/\.json$/,'');return J[k]||(J[k]=(GD[k]?Promise.resolve():script('data/'+k+'.js?'+DV).catch(()=>script('data/'+k+'.js'))).then(()=>{if(!GD[k])throw 0;return GD[k]}).catch(e=>{delete J[k];throw e}))}
 const geenNet='<div class="leeg"><b>Dit kon niet geladen worden</b>Controleer je internetverbinding en probeer het opnieuw.</div>';
@@ -766,7 +775,7 @@ const TABS=['agenda','berichten','bijbel','egw','les','lied'],scherm=t=>$('#s-'+
 const start={};
 const kopLos=e=>{const k=$('.kop',e);if(k)k.classList.toggle('los',e.scrollTop>6)};
 function ga(t){wisKeuze();if(tab&&tab!==t){(D.sc||(D.sc={}))[tab]=scherm(tab).scrollTop}
- const zelfde=tab===t;tab=t;document.documentElement.dataset.tab=t;zet('tab',t);if(t!=='lied')waakUit();TABS.forEach(x=>scherm(x).classList.toggle('aan',x===t));$$('.nb').forEach(b=>{const a=b.dataset.tab===t;b.classList.toggle('aan',a);if(a)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ const zelfde=tab===t;tab=t;document.documentElement.dataset.tab=t;zet('tab',t);if(t!=='lied'){waakUit();speelStop()}TABS.forEach(x=>scherm(x).classList.toggle('aan',x===t));$$('.nb').forEach(b=>{const a=b.dataset.tab===t;b.classList.toggle('aan',a);if(a)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  if(!start[t]){start[t]=1;({agenda:tekenAgenda,berichten:tekenBerichten,bijbel:()=>bijbel(S('bb',[42,1])[0],S('bb',[42,1])[1],0,0,true),egw:startEgw,les:startLes,lied:startLied})[t]()}
  else if(!zelfde)scherm(t).scrollTop=(D.sc||{})[t]||0;weg()}
 const PLEK={bijbel:()=>[B.b,B.c],egw:()=>[E.k,E.c],les:()=>[L.p,L.n],lied:()=>[Z.n,0]};
@@ -1264,7 +1273,9 @@ function bezetting(ins,stem){const b=['orgel','piano'].filter(i=>ins.includes(i)
  for(let v=0;v<4;v++){if(stem>=0&&stem!==v)continue;vol.forEach(i=>r.push([v,i,b.length>1?.12:.165]));if(stem>=0||v===0)solo.forEach(i=>r.push([v,i,.15]))}return r}
 /* meezingen met een zaal: per couplet een tijdlijn met een kleine adem na elke regel, vertraging aan het slot en voor het refrein.
    regels = begin van elke tekstregel in tellen; T(b) = tijd in tellen op tel b */
-function regelsVan(st,tx,j){const t=tx[j]||tx[0];if(!t)return[0];const N=st[0].flat().filter(n=>n.l!=='r'&&!n.v),r=[];let i=0;t.split('\n').forEach(z=>{if(N[i])r.push(N[i].t);i+=lgr(z).length});return r}
+function regelsVan(st,tx,j){const t=tx[j]||tx[0];if(!t)return[0];const N=st[0].flat().filter(n=>n.l!=='r'&&!n.v),r=[];let i=0;t.split('\n').forEach(z=>{if(N[i])r.push(N[i].t);i+=lgr(z).length});
+ /* het refrein staat alleen bij couplet 1 onder de noten, maar klinkt na elk couplet */
+ if(j&&t!==tx[0]&&i<N.length){const e=regelsVan(st,tx,0);r.push(...e.slice(r.length))}return r}
 function zaal(st,regels,koor,laatst,vs){const traag=vs?1.18:1;const f=st[0].flat().filter(n=>n.l!=='r'),E=Math.max(...st.map(s=>Math.max(...s.flat().filter(n=>n.l!=='r').map(n=>n.t+n.d)))),K=Math.ceil(E*4),c=Array(K).fill(traag),adem={};
  const trager=(e,n,m)=>{const a=Math.max(0,Math.round((e-n)*4)),z=Math.min(K,Math.round(e*4));for(let k=a;k<z;k++)c[k]=Math.max(c[k],traag+m*Math.pow((k-a+1)/(z-a),1.5))};
  trager(E,Math.min(5,E*.18),vs?.5:laatst?1:.7);if(koor>0)trager(koor,3,.28);
@@ -1315,9 +1326,11 @@ function midi(st,x,bpm,toon,naam,ins=['orgel'],keer=1,tx=[],koor=[]){const vl=n=
  return new Uint8Array([...tk('MThd'),0,0,0,6,0,1,0,S.length,1,224,...S.flat()])}
 /* tempo en toonhoogte die je bij een lied kiest, gelden ook bij het presenteren */
 const mStand=n=>S('mk',{})[n]||[];
+const mZet=(n,x,bpm,toon)=>{const m={...S('mk',{})};if(bpm===x.t&&!toon)delete m[n];else m[n]=[bpm,toon];zet('mk',m)};
+const mWissel=i=>{let l=mIns();l=l.includes(i)?l.filter(y=>y!==i):[...l,i];if(!l.length)l=[i==='orgel'?'piano':'orgel'];zet('instr',l);return l};
 const mKoor=L=>L[2].map(v=>L[3]?v[1].split('\n').length:0);
 const mIns=()=>{const i=S('instr',['orgel']).filter(i=>INS[i]);return i.length?i:['orgel']};
-async function bladmuziek(n){const L=LD.find(y=>y[0]===n);if(!L||!heeftNoten(n))return;const{x,van,tx}=notenVan(n),st=stemmen(x),keer=Math.max(1,L[2].length),met=[-1,1].map(r=>{for(let m=n+r;m>0&&m<=LD.length;m+=r)if(heeftNoten(m))return m;return 0});let ins=mIns(),stem=-1,bpm=mStand(n)[0]||x.t,toon=mStand(n)[1]||0,laatst='',wacht;
+async function bladmuziek(n){speelStop();const L=LD.find(y=>y[0]===n);if(!L||!heeftNoten(n))return;const{x,van,tx}=notenVan(n),st=stemmen(x),keer=Math.max(1,L[2].length),met=[-1,1].map(r=>{for(let m=n+r;m>0&&m<=LD.length;m+=r)if(heeftNoten(m))return m;return 0});let ins=mIns(),stem=-1,bpm=mStand(n)[0]||x.t,toon=mStand(n)[1]||0,laatst='',wacht;
  const naam=`Lied ${n}`,o=vel({vol:true,naam:'bladmuziek',her:()=>bladmuziek(n),titel:naam,rechts:met.map((m,i)=>m?`<button class="rond" data-naar="${m}" aria-label="Bladmuziek van lied ${m}">${ic(i?'verder':'terug')}</button>`:'').join(''),sluit:()=>{speelStop();ob.disconnect();ro.disconnect();clearTimeout(wacht)},lijf:`<div class="mz"><h3>${esc(L[1])}</h3>${van!==n?`<p class="mw">Op de wijze van lied ${van}</p>`:''}
  <div class="mb"><button class="pil mspeel" data-sp></button><div class="mst"><button data-t="-6" aria-label="Langzamer">−</button><span data-te></span><button data-t="6" aria-label="Sneller">+</button></div><div class="mst"><button data-h="-1" aria-label="Halve toon lager">−</button><span data-ho></span><button data-h="1" aria-label="Halve toon hoger">+</button></div></div>
  <div class="duo vul">${['Alle','Sopraan','Alt','Tenor','Bas'].map((s,i)=>`<button data-v="${i-1}">${s}</button>`).join('')}</div><div class="mins" role="group" aria-label="Instrumenten">${Object.keys(INS).map(i=>`<button data-in="${i}">${INS[i][0]}</button>`).join('')}</div>
@@ -1337,7 +1350,7 @@ async function bladmuziek(n){const L=LD.find(y=>y[0]===n);if(!L||!heeftNoten(n))
    if(y){const s=y.closest('.system');if(s&&s!==start.s){start.s=s;const r=s.getBoundingClientRect(),v=o.lijf.getBoundingClientRect(),b=q('.mb').offsetHeight+10;if(r.top<v.top+b||r.bottom>v.bottom-90)o.lijf.scrollBy({top:r.top-v.top-b,behavior:'smooth'})}}},klaar:knop});start.s=null;knop()};
  o.lijf.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,loopt=!!SP;if('sp'in d){if(loopt)speelStop();else start();knop();return}
   if('mi'in d){const f=new File([midi(st,x,bpm,toon,`${naam} - ${L[1]}`,ins,keer,tx,mKoor(L))],`Gezangen Zions ${n}.mid`,{type:'audio/midi'});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches)navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}return}
-  if(d.t)bpm=Math.max(40,Math.min(200,bpm+ +d.t));if(d.h){toon=Math.max(-6,Math.min(6,toon+ +d.h));teken()}if(d.t||d.h){const m={...S('mk',{})};if(bpm===x.t&&!toon)delete m[n];else m[n]=[bpm,toon];zet('mk',m)}if(d.v)stem=+d.v;if(d.in){ins=ins.includes(d.in)?ins.filter(i=>i!==d.in):[...ins,d.in];if(!ins.length)ins=[d.in==='orgel'?'piano':'orgel'];zet('instr',ins)}if(loopt){const c=SP?SP.c:0;start(Math.max(0,c),c<0)}knop()};
+  if(d.t)bpm=Math.max(40,Math.min(200,bpm+ +d.t));if(d.h){toon=Math.max(-6,Math.min(6,toon+ +d.h));teken()}if(d.t||d.h)mZet(n,x,bpm,toon);if(d.v)stem=+d.v;if(d.in)ins=mWissel(d.in);if(loopt){const c=SP?SP.c:0;start(Math.max(0,c),c<0)}knop()};
  $$('[data-naar]',o.e).forEach(b=>b.onclick=()=>{const m=+b.dataset.naar;o.dicht();liedToon(m);setTimeout(()=>bladmuziek(m),30)});knop();teken()}
 const letters=()=>Promise.race([Promise.all([document.fonts.load('18px Roboto'),document.fonts.load('700 18px Agenor')]).catch(()=>{}),new Promise(r=>setTimeout(r,1200))]);
 /* ---------- EGW boeken ---------- */
@@ -1476,11 +1489,33 @@ function vindLied(t){const q=lz(t);if(!q)return[];if(/^\d+$/.test(q))return LD.f
 function liedRegel(x,t){const q=lz(t),z=liedZ(x);if(/^\d+$/.test(q)||z.t.includes(q))return'';const w=q.split(' ');let b=null,m=0;z.r.forEach((y,i)=>{const n=y[2].includes(q)?99:(y[2]+' '+(z.r[i+1]||['','',''])[2]).includes(q)?98:w.filter(k=>y[2].includes(k)).length;if(n>m){m=n;b=y}});return b?(b[0]==='r'?'Refrein: ':'Couplet '+b[0]+': ')+b[1].trim():''}
 const liedRij=(l,t)=>l.map(x=>{const g=t?liedRegel(x,t):'';return`<button class="lrij" data-n="${x[0]}"><b>${x[0]}</b><span>${esc(x[1])}${g?`<small>${esc(g)}</small>`:''}</span></button>`}).join('');
 function liedKop(){const e=scherm('lied'),s=!!Z.n;$('[data-lijst]',e).hidden=!s;const f=$('[data-f]',e);f.hidden=!s;$('svg',f).style.fill=s&&fav().includes(Z.n)?'var(--avond)':'none';f.setAttribute('aria-pressed',s&&fav().includes(Z.n))}
-function zoekLied(t){const e=scherm('lied'),l=vindLied(t);$('.zk',e).innerHTML=liedRij(l,t)||'<div class="leeg"><b>Geen lied gevonden</b>Probeer een ander woord of nummer.</div>';e.scrollTop=0}
-async function liedLijst(){if(!await liedKlaar())return;const e=scherm('lied'),s=S('zs','nr');Z.n=null;zet('zn',null);waakUit();$('input',e).value='';liedKop();let l=LD;if(s==='fav')l=LD.filter(x=>fav().includes(x[0]));if(s==='az')l=[...LD].sort((a,b)=>a[1].replace(/^\W+/,'').localeCompare(b[1].replace(/^\W+/,''),'nl'));
+function zoekLied(t){speelStop();const e=scherm('lied'),l=vindLied(t);$('.zk',e).innerHTML=liedRij(l,t)||'<div class="leeg"><b>Geen lied gevonden</b>Probeer een ander woord of nummer.</div>';e.scrollTop=0}
+async function liedLijst(){if(!await liedKlaar())return;speelStop();const e=scherm('lied'),s=S('zs','nr');Z.n=null;zet('zn',null);waakUit();$('input',e).value='';liedKop();let l=LD;if(s==='fav')l=LD.filter(x=>fav().includes(x[0]));if(s==='az')l=[...LD].sort((a,b)=>a[1].replace(/^\W+/,'').localeCompare(b[1].replace(/^\W+/,''),'nl'));
  $('.zk',e).innerHTML=`<h1 class="zkt">Gezangen Zions</h1><div class="duo vul">${[['nr','Nummer'],['az','A tot Z'],['fav','Favorieten']].map(x=>`<button data-s="${x[0]}" class="${s===x[0]?'aan':''}">${x[1]}</button>`).join('')}</div>`+(l.length?`<div class="rijen drie">${liedRij(l)}</div>`:'<div class="leeg"><b>Nog geen favorieten</b>Tik bij een lied op de ster om het hier te bewaren.</div>');e.scrollTop=S('zsc',0);kopLos(e);weg()}
-async function liedToon(n,stil=false){if(!await liedKlaar())return;const x=LD.find(y=>y[0]===n);if(!x)return;const e=scherm('lied'),i=$('input',e);if(!stil){i.value='';i.blur();gesch({s:'z',n})}Z.n=n;zet('zn',n);liedKop();
- $('.zk',e).innerHTML=`<div class="liedk"><div class="liednr">${n}</div><div class="lknop">${heeftNoten(n)?`<button class="pil" data-blad>${ic('lied')}Bladmuziek</button>`:''}<button class="pil" data-pres>${ic('scherm')}Presenteren</button></div></div><h1 class="liedt">${esc(x[1])}</h1><div class="lees lied">${x[2].map((v,j)=>`<div class="cp"><b>${v[0]}</b><span>${esc(v[1])}</span></div>${x[3]&&!j?`<div class="co">${esc(x[3])}</div>`:''}`).join('')}</div><div class="blader">${n>1?`<button data-g="-1">Lied ${n-1}</button>`:''}${n<LD.length?`<button data-g="1">Lied ${n+1}</button>`:''}</div>`;bovenBlad(e);e.scrollTop=0;kopLos(e);weg();
+const rgl=t=>t.split('\n').map(r=>r.trim()&&!/^(Koor|Refrein)\b.{0,5}[:;]$/.test(r.trim())?`<span class="rg">${esc(r)}</span>`:esc(r)).join('\n');
+/* afspelen bij de tekst: de gezongen regel licht op, de tekst schuift mee en springt na elk couplet terug naar het refrein */
+function liedSpeler(x){const e=scherm('lied'),bar=$('.lspeel',e),n=x[0],{x:nx,tx}=notenVan(n),st=stemmen(nx),blok=$$('.cp',e),koor=$('.co',e),aantal=blok.map(b=>$$('.rg',b).length),R_=x[2].map((v,j)=>regelsVan(st,tx,j)),menu=$('.lmenu',bar),drop=$('[data-lin]',bar);let ik=null,vorigB=null,vorigR=null;
+ const teken=()=>{const i=mIns(),t=mStand(n)[1]||0;$('[data-lsp]',bar).textContent=ik?SP&&SP.laadt?'Laden…':'Stop':'Speel af';drop.innerHTML=`${INS[i[0]][0]}${i.length>1?` +${i.length-1}`:''}${ic('neer')}`;drop.setAttribute('aria-label','Instrumenten: '+i.map(y=>INS[y][0]).join(', '));$$('[data-lk]',menu).forEach(b=>b.setAttribute('aria-pressed',i.includes(b.dataset.lk)));$('.mst span',bar).innerHTML=`<small>Toon</small>${t>0?'+':''}${t}`};
+ const open=a=>{menu.hidden=!a;drop.setAttribute('aria-expanded',a)};
+ const wis=()=>{if(vorigR)vorigR.classList.remove('nu');vorigR=vorigB=null};
+ /* b = blok (couplet of refrein), r = regel daarin */
+ const naar=(b,r,licht)=>{const g=$$('.rg',b),el=g[Math.max(0,Math.min(g.length-1,r))];if(!el||el===vorigR&&b===vorigB)return;if(vorigR)vorigR.classList.remove('nu');if(licht)el.classList.add('nu');
+  const top=bar.getBoundingClientRect().height+$('.kop',e).getBoundingClientRect().bottom,nb=$('.nav'),onder=(nb?nb.getBoundingClientRect().top:innerHeight)-16,q=b.getBoundingClientRect(),l=el.getBoundingClientRect(),past=q.height<=onder-top-14;
+  if(b!==vorigB?q.top<top+4||q.bottom>onder||q.top>top+(onder-top)*.45:l.top<top+4||l.bottom>onder-l.height)e.scrollBy({top:(b!==vorigB&&past?q.top:l.top-(b!==vorigB?0:l.height))-top-14,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});vorigB=b;vorigR=licht?el:null};
+ const speelAf=(van=0,voorspel=true)=>{const z=ik={c:van};wis();
+  speel(st,{bpm:mStand(n)[0]||nx.t,toon:mStand(n)[1]||0,stem:-1,ins:mIns(),tx,keer:x[2].length,koor:mKoor(x),van,voorspel,nu:(ids,c,b,rust,E)=>{if(ik!==z||!e.isConnected)return;if(!z.klinkt){if(SP&&SP.laadt||!E)return;z.klinkt=1;teken()}
+    let w=c,bb=b;if(c<0){w=0;if(b<E-5){if(!vorigB)naar(blok[0],0,false);return}bb=-1}else if(rust){if(c+1>=blok.length)return;w=c+1;bb=-1}z.c=w;
+    const q=R_[w];let i=0;q.forEach((t,k)=>{if(bb>=t-.2)i=k});if(koor&&i>=aantal[w])naar(koor,i-aantal[w],true);else naar(blok[w],i,true)},
+   klaar:()=>{if(ik!==z)return;ik=null;wis();teken()}});teken()};
+ const buiten=v=>{if(!bar.isConnected)document.removeEventListener('click',buiten,true);else if(!menu.hidden&&!v.target.closest('.ldrop'))open(false)};document.addEventListener('click',buiten,true);
+ bar.onkeydown=v=>{if(v.key==='Escape'&&!menu.hidden){open(false);drop.focus();v.stopPropagation()}};
+ bar.onclick=v=>{const b=v.target.closest('button');if(!b)return;const d=b.dataset;if('lsp'in d){if(ik)speelStop();else speelAf();return}if('lin'in d){open(menu.hidden);return}
+  if(d.lk)mWissel(d.lk);if(d.lh){const[p=nx.t,t=0]=mStand(n);mZet(n,nx,p,Math.max(-6,Math.min(6,t+ +d.lh)))}
+  if(ik)speelAf(ik.c,!ik.klinkt);teken()};
+ /* tijdens het spelen: tik op een couplet om daar verder te gaan */
+ blok.forEach((b,j)=>b.onclick=()=>{if(ik&&!String(getSelection()))speelAf(j,false)});teken()}
+async function liedToon(n,stil=false){if(!await liedKlaar())return;const x=LD.find(y=>y[0]===n);if(!x)return;speelStop();const e=scherm('lied'),i=$('input',e);if(!stil){i.value='';i.blur();gesch({s:'z',n})}Z.n=n;zet('zn',n);liedKop();
+ $('.zk',e).innerHTML=`<div class="liedk"><div class="liednr">${n}</div><div class="lknop">${heeftNoten(n)?`<button class="rond" data-blad aria-label="Bladmuziek" title="Bladmuziek">${ic('lied')}</button>`:''}<button class="rond" data-pres aria-label="Presenteren" title="Presenteren">${ic('scherm')}</button></div></div><h1 class="liedt">${esc(x[1])}</h1>${heeftNoten(n)?`<div class="lspeel"><button class="pil mspeel" data-lsp>Speel af</button><div class="ldrop"><button class="pil" data-lin aria-haspopup="true" aria-expanded="false"></button><div class="lmenu" role="group" aria-label="Instrumenten" hidden>${Object.keys(INS).map(i=>`<button data-lk="${i}"><i>${ic('ok')}</i>${INS[i][0]}</button>`).join('')}</div></div><div class="mst"><button data-lh="-1" aria-label="Halve toon lager">−</button><span></span><button data-lh="1" aria-label="Halve toon hoger">+</button></div></div>`:''}<div class="lees lied">${x[2].map((v,j)=>`<div class="cp" data-cp="${j}"><b>${v[0]}</b><span>${rgl(v[1])}</span></div>${x[3]&&!j?`<div class="co">${rgl(x[3])}</div>`:''}`).join('')}</div><div class="blader">${n>1?`<button data-g="-1">Lied ${n-1}</button>`:''}${n<LD.length?`<button data-g="1">Lied ${n+1}</button>`:''}</div>`;bovenBlad(e);e.scrollTop=0;kopLos(e);weg();if(heeftNoten(n))liedSpeler(x);
  waakAan()}
 /* presentatie: een sheet per couplet, met het koor na elk couplet */
 let PR=null;
@@ -1488,7 +1523,7 @@ function sheets(x){const u=[['titel',String(x[0]),x[1]]],deel=t=>{const r=t.spli
  x[2].forEach((v,j)=>{let a=0;deel(v[1]).forEach((r,i)=>{u.push(['c',i?r:[v[0]+'. '+r[0],...r.slice(1)],j,a]);a+=r.length});if(x[3])deel(x[3]).forEach((r,i)=>{u.push(['k',i?r:['Koor:',...r],j,a]);a+=r.length})});u.push(['slot']);return u}
 /* elke sheet is altijd 1600 bij 900 (breedbeeld) en wordt als geheel geschaald. Zo ziet elk scherm hetzelfde en heeft een lied één lettergrootte.
    Staande telefoon: het brede scherm bovenaan, met daaronder de volgende sheet en de knoppen */
-function presenteer(n){const x=LD.find(y=>y[0]===n);if(!x||PR)return;const e=document.createElement('div');e.id='pres';e.setAttribute('role','dialog');e.setAttribute('aria-label','Presentatie van lied '+n);
+function presenteer(n){const x=LD.find(y=>y[0]===n);if(!x||PR)return;speelStop();const e=document.createElement('div');e.id='pres';e.setAttribute('role','dialog');e.setAttribute('aria-label','Presentatie van lied '+n);
  const vel_=`<div class="pv"><div class="ps"><div class="pk">Lied ${n}</div><div class="pt"></div><div class="pl">${LOGO}<p>Internationaal Zendingsgenootschap<b>Gemeente van Zevende Dags Adventisten</b>Reformatiebeweging</p></div></div></div>`;
  e.innerHTML=`${vel_}<div class="pn"><h3>Hierna</h3>${vel_}</div><p class="ph">Draai je telefoon voor het hele scherm</p><div class="pb">${heeftNoten(n)?`<button class="pmel" data-p="m" aria-pressed="false">${ic('lied')}<span></span></button>`:''}<button data-p="-1" aria-label="Vorige">${ic('terug')}</button><span class="pt_" aria-live="polite"></span><button data-p="1" aria-label="Volgende">${ic('verder')}</button><button data-p="x" aria-label="Sluiten">${ic('x')}</button></div>`;
  document.body.append(e);const S_=sheets(x),[nu,straks]=$$('.pv',e);let i=0,t,x0=null,slot_=null;
