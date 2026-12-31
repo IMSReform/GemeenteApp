@@ -189,10 +189,12 @@ a.lrij{color:inherit;text-decoration:none}a.lrij>svg:first-child{color:var(--lin
 .tk{font:700 19px/1.3 var(--ui);margin:26px 0 8px}
 .ref{color:var(--link);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--link) 38%,transparent);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer}
 mark{color:inherit;background:none}
-mark:is(.y,.g,.b,.p,.r){padding:.05em .26em;margin:0 -.26em;background:var(--v) center/100% 92% no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+mark:is(.y,.g,.b,.p,.r,.hx){padding:.05em .26em;margin:0 -.26em;background:var(--v) center/100% 92% no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 mark.y{--v:var(--vy)}mark.g{--v:var(--vg)}mark.b{--v:var(--vb)}mark.p{--v:var(--vp)}mark.r{--v:var(--vr)}
 .vraag mark:is(.y,.g,.b,.p,.r){color:#12283c;border-radius:.3em;padding:.05em .14em;margin:0 -.14em}.vraag mark.y{background:#fdf37e}.vraag mark.g{background:#bcfbb4}.vraag mark.b{background:#b2ddff}.vraag mark.p{background:#fcbef2}.vraag mark.r{background:#ffb8be}
 mark.u{text-decoration:underline;text-decoration-color:var(--avond);text-decoration-thickness:3px;text-underline-offset:3px}
+mark.bd{font-weight:800}
+#balk button[data-w=u].aan,#balk button[data-w=bd].aan{background:rgba(255,255,255,.22);border-radius:12px}#balk.ulm button.k:before{border-radius:3px;height:3px;aspect-ratio:auto;width:min(22px,80%);margin-top:16px;background:var(--c)}#balk button.kc:before{content:"";width:min(25px,86%);aspect-ratio:1;flex:none;border-radius:50%;background:conic-gradient(#f66,#fd5,#6d6,#5cf,#c6f,#f66)}
 mark.n{border-bottom:2px dotted var(--avond);cursor:pointer}
 [data-k]{-webkit-user-select:text;user-select:text}
 .al{margin:0 0 .95em;position:relative}
@@ -556,6 +558,10 @@ mark.bd{font-weight:800}
 /* instellingen: korte lijst in twee groepen */
 .inst{background:var(--mist);border-radius:20px;padding:2px 16px;margin:4px 0 14px}.inst .lrij:first-child{border-top:0}.inst .lrij{min-height:58px;padding:10px 0}.inst .lrij>svg.i:first-child{width:23px;height:23px;color:var(--link)}.inst+.zet{border-top:0;padding:0 16px}.zet input[type=checkbox]{accent-color:var(--link)}.vellijf>.zet:first-child{border-top:0}
 .ont button.breed{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;min-height:62px;padding:11px 15px}
+
+/* boek en hoofdstuk in de kop: onder elkaar op een telefoon, naast elkaar waar ruimte is */
+.kiezer .bh{display:flex;flex-direction:column;min-width:0;text-align:left;line-height:1.22}.bh b,.bh small{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bh small{font-size:16px;font-weight:500;color:var(--link)}.bh:has(small) b{font-size:17px}
+@media(min-width:700px){.kiezer .bh{flex-direction:row;align-items:baseline;gap:12px}.bh:has(small) b{font-size:21px;flex:none}.bh small{font-size:18px;border-left:1.5px solid var(--lijn);padding-left:12px}}
 </style>
 </head>
 <body>
@@ -591,7 +597,7 @@ function nuBewaren(){clearTimeout(svT);try{localStorage.setItem('gemeente',JSON.
 const S=(k,d)=>D[k]===undefined?d:D[k],zet=(k,v)=>{D[k]=v;bewaar()};
 addEventListener('pagehide',nuBewaren);document.addEventListener('visibilitychange',()=>{if(document.hidden)nuBewaren()});
 let mT;function meld(t,knop,fn){const m=$('#meld');m.innerHTML=`<span>${esc(t)}</span>`;if(knop){const b=document.createElement('button');b.textContent=knop;b.onclick=()=>{m.classList.remove('aan');fn()};m.append(b)}m.classList.add('aan');clearTimeout(mT);mT=setTimeout(()=>m.classList.remove('aan'),knop?6000:2600)}
-const J={},GD=window.GD=window.GD||{},DV='v74';
+const J={},GD=window.GD=window.GD||{},DV='v78';
 function script(u){return new Promise((g,f)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();g()};s.onerror=()=>{s.remove();f(new Error(u))};document.head.append(s)})}
 function data(u){const k=u.replace(/\.json$/,'');return J[k]||(J[k]=(GD[k]?Promise.resolve():script('data/'+k+'.js?'+DV).catch(()=>script('data/'+k+'.js'))).then(()=>{if(!GD[k])throw 0;return GD[k]}).catch(e=>{delete J[k];throw e}))}
 const geenNet='<div class="leeg"><b>Dit kon niet geladen worden</b>Controleer je internetverbinding en probeer het opnieuw.</div>';
@@ -692,6 +698,9 @@ const verzen=(h,v,w)=>h.filter(x=>x[0]!=='h'&&(!v||(x[0]>=v&&x[0]<=(w||v))));
 
 /* ---------- markeringen ---------- */
 const KL={y:'#f7ea5a',g:'#a6f09d',b:'#9fd3fb',p:'#f4b0ea',r:'#f8a8b0'};
+const HEXOK=c=>/^#[0-9a-f]{6}$/i.test(c||''),LU={y:'#d9a400',g:'#1d9e75',b:'#1e78dc',p:'#d040a0',r:'#e0303c'};
+const mCls=m=>m.t==='h'?(KL[m.c]?m.c:'hx'):m.t,
+ mSt=m=>{if(m.t==='h'&&!KL[m.c]&&HEXOK(m.c)){const f=[1,3,5].map(i=>parseInt(m.c.slice(i,i+2),16)).join(',');return` style="background:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M1.5 5.2C1 3.6 3 2.6 6 2.9L28 3.4C48 2.2 70 3.6 93 2.8C97.5 2.6 99.4 4.4 98.8 8.5C99.6 12.6 99.2 16 96 17C72 17.9 50 16.8 26 17.6L6 17.3C2.4 17.2 0.8 15 1.4 11.2C0.9 8.6 1.1 6.6 1.5 5.2Z' fill='rgb%28${f}%29' fill-opacity='0.6'/%3E%3C/svg%3E&quot;) center/100% 92% no-repeat"`}if(m.t==='u'&&HEXOK(m.c))return` style="text-decoration-color:${m.c}"`;return''};
 const merk=()=>D.m||(D.m={});
 /* woorden van Jezus: jezus.js zegt per vers welk deel (in duizendsten) Hij spreekt; hier zoeken we het echte begin en einde in deze vertaling */
 let JZ=null;
@@ -707,7 +716,7 @@ function verf(t,key,refs=true,extra=[]){
  if(!ms.length&&!fr.length&&!jz.length)return esc(t);
  const cut=new Set([0,t.length]);ms.forEach(m=>{cut.add(Math.max(0,m.s));cut.add(Math.min(t.length,m.e))});fr.forEach(r=>{cut.add(r[0]);cut.add(r[1])});jz.forEach(r=>{cut.add(r[0]);cut.add(r[1])});
  const c=[...cut].sort((a,b)=>a-b);let h='';
- for(let i=0;i<c.length-1;i++){const a=c[i],b=c[i+1];let s=esc(t.slice(a,b));if(jz.some(r=>r[0]<=a&&r[1]>=b))s=`<span class="jz">${s}</span>`;ms.forEach((m,j)=>{if(m.s<=a&&m.e>=b)s=`<mark class="${m.t==='h'?m.c:m.t}"${m.t==='n'?` data-n="${j}"`:''}>${s}</mark>`});
+ for(let i=0;i<c.length-1;i++){const a=c[i],b=c[i+1];let s=esc(t.slice(a,b));if(jz.some(r=>r[0]<=a&&r[1]>=b))s=`<span class="jz">${s}</span>`;ms.forEach((m,j)=>{if(m.s<=a&&m.e>=b)s=`<mark class="${mCls(m)}"${mSt(m)}${m.t==='n'?` data-n="${j}"`:''}>${s}</mark>`});
   const r=fr.find(r=>r[0]<=a&&r[1]>=b);if(r)s=`<a class="ref" role="button" tabindex="0" data-r="${r.slice(2,6).join('.')}">${s}</a>`;h+=s}
  return h}
 const T0=new Map();/* sleutel -> [tekst, refs, extra] */
@@ -753,12 +762,16 @@ function rek(w,p){const u=document.createRange();if(p.compareBoundaryPoints(Rang
   const p=puntTekst(x,y,KC);if(p){KR=rek(TS.w,p);verfKeuze()}},{passive:false});
  document.addEventListener('touchend',v=>{const t=TS;stop();if(!t)return;if(t.aan){if(v.cancelable)v.preventDefault();KT=Date.now();if(!KR)return;KR=heelWoord(KR);verfKeuze();toonBalk()}else if(t.tik&&KR)wisKeuze()},{passive:false});
  document.addEventListener('touchcancel',()=>{const t=TS;stop();if(t&&t.aan&&KR)toonBalk()});addEventListener('resize',()=>verfKeuze())}
-function balkDoe(d){const g=gekozen;if(!g.length)return;const klaar=()=>{wisKeuze();getSelection().removeAllRanges();$('#balk').classList.remove('aan')};
+let ULM=false;
+function balkDoe(d){const g=gekozen;if(!g.length)return;const klaar=()=>{wisKeuze();getSelection().removeAllRanges();ULM=false;$('#balk').classList.remove('aan','ulm');$('[data-w=u]',$('#balk')).classList.remove('aan')};
  if(d.w==='onderwerp'){const x=g.map(x=>T0.get(x.k)[0].slice(x.s,x.e)).join('\n');klaar();naarOnderwerp({x,src:bronVan(g[0].k)});return}
  if(d.w==='les'){const it=lesItem(g);klaar();naarLes(it);return}
  if(d.w==='kopie'){kopieer(g.map(x=>T0.get(x.k)[0].slice(x.s,x.e)).join('\n'));klaar();return}
  if(d.w==='notitie'){const x=g[g.length-1];klaar();notitieVel('',t=>{if(!t)return;const a=merk()[x.k]||(merk()[x.k]=[]);a.push({t:'n',s:x.s,e:x.e,x:t});bewaar();herverf(x.k)});return}
- g.forEach(x=>{let a=merk()[x.k]||[];if(d.w==='wis')a=snij(a,x.s,x.e);else if(d.w==='u')a=[...snij(a,x.s,x.e,'u'),{t:'u',s:x.s,e:x.e}];else a=[...snij(a,x.s,x.e,'h'),{t:'h',c:d.c,s:x.s,e:x.e}];if(a.length)merk()[x.k]=a;else delete merk()[x.k];herverf(x.k)});bewaar();klaar()}
+ if(d.w==='u'){ULM=!ULM;$('#balk').classList.toggle('ulm',ULM);$('[data-w=u]',$('#balk')).classList.toggle('aan',ULM);return}
+ if(d.w==='kleur'){const ul=ULM,g0=g.map(x=>({...x})),i=document.createElement('input');i.type='color';i.value='#ff8800';i.style.cssText='position:fixed;opacity:0;pointer-events:none;left:0;top:0';document.documentElement.appendChild(i);let ok=0;i.addEventListener('change',()=>{if(ok++)return;i.remove();toe(g0,ul?{w:'uc',c:i.value}:{w:'h',c:i.value});klaar()});i.click();return}
+ toe(g,ULM&&d.w==='h'?{w:'uc',c:LU[d.c]}:d);klaar()}
+function toe(g,d){g.forEach(x=>{let a=merk()[x.k]||[];if(d.w==='wis')a=snij(a,x.s,x.e);else if(d.w==='bd'){const dek=a.some(m=>m.t==='bd'&&m.s<=x.s&&m.e>=x.e);a=snij(a,x.s,x.e,'bd');if(!dek)a=[...a,{t:'bd',s:x.s,e:x.e}]}else if(d.w==='uc')a=[...snij(a,x.s,x.e,'u'),{t:'u',c:d.c,s:x.s,e:x.e}];else a=[...snij(a,x.s,x.e,'h'),{t:'h',c:d.c,s:x.s,e:x.e}];if(a.length)merk()[x.k]=a;else delete merk()[x.k];herverf(x.k)});bewaar()}
 function notitieVel(tekst,ok,weg){const o=vel({titel:'Notitie',lijf:`<textarea aria-label="Notitie" placeholder="Schrijf je notitie">${esc(tekst)}</textarea><div class="knoppen"><button class="knop" data-ok>Bewaren</button>${weg?'<button class="knop fout" data-weg>Verwijderen</button>':''}</div>`});
  const a=$('textarea',o.e);setTimeout(()=>a.focus(),350);$('[data-ok]',o.e).onclick=()=>{o.dicht();ok(a.value.trim())};if(weg)$('[data-weg]',o.e).onclick=()=>{o.dicht();weg()}}
 
@@ -984,7 +997,7 @@ const B={b:42,c:1,klaar:false};let EI=null;
 const vk=()=>D.vk||(D.vk={}),vn=()=>D.vn||(D.vn={});
 async function bijbel(b,c,v=0,w=0,stil=false){
  if(!stil)gesch({s:'b',b,c});B.b=b;B.c=c;B.klaar=true;const t=vt(),e=scherm('bijbel'),zelfde=stil&&$('.lees',e);zet('bb',[b,c]);
- const kp=kop(`<button class="kiezer" data-kies><span>${hn(b,c)}</span>${ic('neer')}</button>`,duoVt()+knopZ+knopL);
+ const kp=kop(`<button class="kiezer" data-kies><span>${hn(b,c)}</span>${ic('neer')}</button>`,duoVt()+knopZ+knopL+knopI);
  if(!zelfde){e.innerHTML=kp+'<div class="kol"><div class="lees"><p style="padding:40px 0;color:var(--grijs)">Laden…</p></div></div>';if(!stil)e.scrollTop=0}
  if(!JZ)JZ=await data('jezus.json').catch(()=>null);let h;try{h=await hoofdstuk(t,b,c)}catch(x){if(B.b===b&&B.c===c){e.innerHTML=kp+`<div class="kol">${geenNet}<div style="text-align:center"><button class="knop" data-opnieuw>Opnieuw proberen</button></div></div>`}return}
  if(B.b!==b||B.c!==c||vt()!==t)return;const sc=e.scrollTop;
@@ -1100,7 +1113,7 @@ async function geschiedenis(){try{EI=EI||await data('egw/index.json');LI=LI||awa
 async function bewaard(){const R=[];const rs=Object.keys(vk()).concat(Object.keys(vn()).filter(k=>!vk()[k])).sort((a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]});
  rs.forEach(k=>{const[b,c,v]=k.split('.').map(Number);R.push(['Bijbel',`<button class="kr" data-r="${k}.0" data-naar="b.${k}"><b>${rn(b,c,v)}</b><span><mark class="${vk()[k]||''}" data-tx></mark></span>${vn()[k]?`<div class="notitie" style="padding-right:14px">${esc(vn()[k])}</div>`:''}</button>`])});
  for(const k of Object.keys(merk())){const p=k.split(':');let t='',g='Bijbel',n='';try{if(p[0]==='v'){const[b,c,v]=p[2].split('.').map(Number);t=verzen(await hoofdstuk(p[1],b,c),v)[0][1];n='b.'+p[2]}else if(p[0]==='e'){g='EGW boeken';t=(await data('egw/'+p[1]+'.json')).ch[+p[2]].p[+p[3]][1];n='e.'+p.slice(1).join('.')}else if(p[0]==='c'){g='Commentaar';const[b,c,v]=p[1].split('.').map(Number);t=(await data('egwk/'+b+'.json')).k[c+'.'+v].find(y=>y[4]===p[2])[1];n='b.'+p[1]}else if(p[0]==='l'){g='Sabbatschoolles';t=(await data('ssl/'+p[1]+'.json')).lessons.find(l=>l.n===+p[2]).blocks[+p[3]].x;n='l.'+p[1]+'.'+p[2]+'.'+p[3]}else if(p[0]==='o'){g='Over onze gemeente';t=(await data('overons.json')).find(x=>x.id===p[1]).b[+p[2]][+p[3]];n='o.'+p[1]}else{g='Bijbelstudies';ST=ST||await data('studies.json');t=ST.hb[+p[2]][2][+p[3]][1][+p[4]][1];n='s.hb.'+p[2]}}catch(e){continue}
-  merk()[k].forEach(m=>R.push([g,`<button class="kr" data-naar="${n}"><b>${esc(bronVan(k)||(p[0]==='s'?ST.hb[+p[2]][0]:''))}</b><span><mark class="${m.t==='h'?m.c:m.t}">${esc(t.slice(m.s,m.e))}</mark></span>${m.x?`<div class="notitie" style="padding-right:14px">${esc(m.x)}</div>`:''}</button>`]))}
+  merk()[k].forEach(m=>R.push([g,`<button class="kr" data-naar="${n}"><b>${esc(bronVan(k)||(p[0]==='s'?ST.hb[+p[2]][0]:''))}</b><span><mark class="${mCls(m)}"${mSt(m)}>${esc(t.slice(m.s,m.e))}</mark></span>${m.x?`<div class="notitie" style="padding-right:14px">${esc(m.x)}</div>`:''}</button>`]))}
  Object.entries(lnot()).forEach(([k,a])=>{const p=k.split(':');a.forEach(x=>R.push(['Sabbatschoolles',`<button class="kr" data-naar="l.${p[0]}.${p[1]}.${parseInt(p[2])}"><b>Les ${p[1]}${x.lbl?', '+esc(x.lbl):''}</b><span>${esc(x.x)}</span></button>`]))});
  const gr=[...new Set(R.map(x=>x[0]))];const o=vel({vol:true,her:bewaard,naam:'bewaard',titel:'Bewaard',lijf:`<div>${gr.map(g=>`<h2 class="tk">${g}</h2>`+R.filter(x=>x[0]===g).map(x=>x[1]).join('')).join('')||'<div class="leeg"><b>Nog niets bewaard</b>Markeer een tekst of schrijf een notitie. Dan vind je die hier terug.</div>'}</div>`});lui(o.lijf);
  o.lijf.addEventListener('click',e=>{const b=e.target.closest('[data-naar]');if(!b)return;e.stopPropagation();const[s,...p]=b.dataset.naar.split('.');if(s==='b')naarBijbel(+p[0],+p[1],+p[2]);if(s==='e'){allesDicht();spring('egw',()=>egw(p[0],+p[1],+p[2]))}if(s==='s')studie('hb',+p[1]);if(s==='o')overDeel(p[0]);
@@ -1310,9 +1323,9 @@ const SSLD=(()=>{
    Wat deze app niet precies kan tonen (een eigen kleur, commentaar), blijft in o bewaard en gaat ongewijzigd terug. */
 const SSK={o:'c',c:'q',b:'v'},SSG={c:'o',q:'c',v:'b',g:'c'};
 const ssRgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),ssKleur=c=>{if(KL[c])return c;if(!/^#[0-9a-f]{6}$/i.test(c||''))return'y';const a=ssRgb(c);return Object.keys(KL).sort((x,y)=>ssAf(a,ssRgb(KL[x]))-ssAf(a,ssRgb(KL[y])))[0]},ssAf=(a,b)=>a.reduce((s,x,i)=>s+(x-b[i])**2,0);
-const ssMuit=m=>m.o?{...m.o,s:m.s,e:m.e}:m.t==='h'?{t:'h',c:m.c,s:m.s,e:m.e}:m.t==='u'?{t:'u',c:'r',s:m.s,e:m.e}:m.t==='bd'?{t:'d',s:m.s,e:m.e}:{t:'n',s:m.s,e:m.e,x:m.x||''};
+const ssMuit=m=>m.o?{...m.o,s:m.s,e:m.e}:m.t==='h'?{t:'h',c:m.c,s:m.s,e:m.e}:m.t==='u'?{t:'u',c:HEXOK(m.c)?m.c:'r',s:m.s,e:m.e}:m.t==='bd'?{t:'d',s:m.s,e:m.e}:{t:'n',s:m.s,e:m.e,x:m.x||''};
 const ssNuit=n=>{if(n.o)return n.o;const u={k:SSK[n.k]||'c',x:n.x};if(n.src)u.src=n.src;if(n.k==='b'){u.lbl=n.lbl;const r=vindRefs(n.lbl||'')[0];if(r&&r[0]===0&&r[4])u.ref=[r[2],r[3]-1,r[4],r[5]||r[4]]}return u};
-const ssMin=v=>{const m=v.t==='h'?{t:'h',c:ssKleur(v.c),s:v.s,e:v.e}:v.t==='u'?{t:'u',s:v.s,e:v.e}:v.t==='d'?{t:'bd',s:v.s,e:v.e}:{t:'n',s:v.s,e:v.e,x:v.x||''};if(SSLD.hash(ssMuit(m))!==SSLD.hash(v))m.o=v;return m};
+const ssMin=v=>{const m=v.t==='h'?{t:'h',c:KL[v.c]||HEXOK(v.c)?v.c:ssKleur(v.c),s:v.s,e:v.e}:v.t==='u'?(HEXOK(v.c)?{t:'u',c:v.c,s:v.s,e:v.e}:{t:'u',s:v.s,e:v.e}):v.t==='d'?{t:'bd',s:v.s,e:v.e}:{t:'n',s:v.s,e:v.e,x:v.x||''};if(SSLD.hash(ssMuit(m))!==SSLD.hash(v))m.o=v;return m};
 const ssNin=v=>{const n={k:SSG[v.k]||'o',x:v.x};if(v.k==='v')n.lbl=v.lbl||'';const src=v.k==='g'?[v.title,v.lbl,v.src].filter(Boolean).join(', '):v.src;if(src)n.src=src;if(SSLD.hash(ssNuit(n))!==SSLD.hash(v))n.o=v;return n};
 const ssKan=k=>{const u=SSLD.uiteen(k);return u.taal==='nl'&&(u.soort==='e'||u.soort==='x'?/^\d+:\d+$/:u.soort==='m'?/^\d+:\d+(#q)?$/:/^\d+:(\d+a?|pre)$/).test(u.plek)};
 async function ssHaal(){const cur={},P={};for(const[k,a]of Object.entries(D.ln||{})){const[p,...r]=k.split(':');(a||[]).forEach(n=>{const v=ssNuit(n);cur[SSLD.sleutel('nl',p,'n',r.join(':'),v)]=v})}
@@ -1539,18 +1552,19 @@ const BK={pp:['Patriarchen en Profeten','Genesis tot Samuël','#154d7d'],pk:['Pr
 const E={k:null,c:0};
 async function startEgw(){const e=S('ek');if(e&&e[0]&&BK[e[0]])await egw(e[0],e[1],null,true);else egwLijst()}
 async function egwLijst(){E.k=null;zet('ek',null);const e=scherm('egw');const l=S('el');try{EI=EI||await data('egw/index.json')}catch(x){}
- e.innerHTML=kop('<h1>EGW boeken</h1>',knopZ+knopL)+`<div class="kol">${l&&EI?`<button class="verder" data-boek="${l[0]}" data-h="${l[1]}" data-verder><span><small>Verder lezen in ${BK[l[0]][0]}</small><b>${esc(EI.boeken[l[0]][l[1]][1])}</b><div class="balkje"><i style="width:${Math.round((l[1]+1)/EI.boeken[l[0]].length*100)}%"></i></div></span>${ic('verder')}</button>`:''}
+ e.innerHTML=kop('<h1>EGW boeken</h1>',knopZ+knopL+knopI)+`<div class="kol">${l&&EI?`<button class="verder" data-boek="${l[0]}" data-h="${l[1]}" data-verder><span><small>Verder lezen in ${BK[l[0]][0]}</small><b>${esc(EI.boeken[l[0]][l[1]][1])}</b><div class="balkje"><i style="width:${Math.round((l[1]+1)/EI.boeken[l[0]].length*100)}%"></i></div></span>${ic('verder')}</button>`:''}
  <div class="plank">${Object.entries(BK).map(([k,x])=>`<button class="band" data-boek="${k}" style="--k:${x[2]}" lang="nl"><i>${x[0]}<small>Ellen G. White</small></i><span>${x[1]}</span></button>`).join('')}</div></div>`;e.scrollTop=0;kopLos(e)}
 async function egwInhoud(k){try{EI=EI||await data('egw/index.json')}catch(x){return meld('De inhoud kon niet geladen worden')}
  const o=vel({titel:BK[k][0],lijf:EI.boeken[k].map((h,i)=>`<button class="lrij ${E.k===k&&E.c===i?'nu':''}" data-h="${i}"><b>${h[0]||''}</b><span>${esc(h[1])}${h[2]&&nz(h[2])!==nz(h[1])?`<small>${esc(h[2])}</small>`:''}</span>${h[4]?`<small>${esc(h[4])}</small>`:''}</button>`).join('')});
  o.lijf.onclick=e=>{const b=e.target.closest('[data-h]');if(b){o.dicht();egw(k,+b.dataset.h)}};const n=$('.nu',o.lijf);if(n)n.scrollIntoView({block:'center'});data('egw/'+k+'.json').catch(()=>{})}
+const hnr=(n,t)=>(n?n+'. ':'')+t;
 async function egw(k,c,p=null,stil=false){
  if(!stil)gesch({s:'e',k,c});E.k=k;E.c=c;zet('ek',[k,c]);zet('el',[k,c]);const e=scherm('egw');
- const kp=kop(`<button class="kiezer" data-inh><span>${BK[k][0]}</span>${ic('neer')}</button>`,knopZ+knopL,`<button class="rond terug" data-plank aria-label="Alle boeken">${ic('terug')}</button>`);
- e.innerHTML=kp+'<div class="kol"><p style="padding:40px 0;color:var(--grijs)">Laden…</p></div>';let bk;
- try{bk=await data('egw/'+k+'.json')}catch(x){e.innerHTML=kp+`<div class="kol">${geenNet}</div>`;return}await letters();if(E.k!==k||E.c!==c)return;
+ const kp=t=>kop(`<button class="kiezer" data-inh><span class="bh"><b>${BK[k][0]}</b>${t?`<small>${esc(t)}</small>`:''}</span>${ic('neer')}</button>`,knopZ+knopL+knopI,`<button class="rond terug" data-plank aria-label="Alle boeken">${ic('terug')}</button>`);
+ e.innerHTML=kp(EI&&EI.boeken[k][c]?hnr(EI.boeken[k][c][0],EI.boeken[k][c][1]):'')+'<div class="kol"><p style="padding:40px 0;color:var(--grijs)">Laden…</p></div>';let bk;
+ try{bk=await data('egw/'+k+'.json')}catch(x){e.innerHTML=kp('')+`<div class="kol">${geenNet}</div>`;return}await letters();if(E.k!==k||E.c!==c)return;
  const h=bk.ch[c],P=h.p;let laatst='';const cont=i=>{const a=P[i-1],b=P[i];return a&&b&&!a[2]&&!b[2]&&!/[.!?\u2026:;"'\u201d\u2019\u00bb)\]\u2014\u2013]\s*$/.test(a[1])&&/^[a-z\u00e0-\u00ff]/.test(b[1])};
- e.innerHTML=kp+`<div class="kol"><h2 class="hoofdstuk">${esc(h.t)}</h2>${S('tipegw')?'':`<div class="tip" style="margin:0 0 14px"><span>Houd je vinger op de tekst om te markeren, of om met het plusje een citaat aan de Sabbatschoolles toe te voegen.</span><button class="rond" data-tipegw aria-label="Sluiten">${ic('x')}</button></div>`}<div class="lees">${P.map((x,i)=>{const n=x[0]&&x[0]!==laatst?x[0]:'';if(x[0])laatst=x[0];const key=`e:${k}:${c}:${i}`;return`<div class="al${x[2]?' sub':''}${cont(i)?' vv':''}" ${n?`data-blz="blz. ${esc(n)}"`:''} data-k="${key}">${tk(x[1],key,true,x[3]||[])}</div>`}).join('')}</div>
+ e.innerHTML=kp(hnr(h.r||h.n,h.t))+`<div class="kol"><h2 class="hoofdstuk">${esc(h.t)}</h2>${S('tipegw')?'':`<div class="tip" style="margin:0 0 14px"><span>Houd je vinger op de tekst om te markeren, of om met het plusje een citaat aan de Sabbatschoolles toe te voegen.</span><button class="rond" data-tipegw aria-label="Sluiten">${ic('x')}</button></div>`}<div class="lees">${P.map((x,i)=>{const n=x[0]&&x[0]!==laatst?x[0]:'';if(x[0])laatst=x[0];const key=`e:${k}:${c}:${i}`;return`<div class="al${x[2]?' sub':''}${cont(i)?' vv':''}" ${n?`data-blz="blz. ${esc(n)}"`:''} data-k="${key}">${tk(x[1],key,true,x[3]||[])}</div>`}).join('')}</div>
  <div class="blader">${c?`<button data-vorig="1" data-ga="${c-1}">${esc(bk.ch[c-1].t)}</button>`:''}${c<bk.ch.length-1?`<button data-ga="${c+1}">${esc(bk.ch[c+1].t)}</button>`:''}</div></div>`;
  bovenBlad(e);const m=(D.eg||{})[k];if(p!==null){const a=$$('.al',e)[p];if(a){a.scrollIntoView({block:'center'});a.classList.add('flash')}}else e.scrollTop=stil&&m&&m[0]===c?m[1]:0;kopLos(e)}
 function egwKlik(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -1562,10 +1576,10 @@ const L={p:null,n:0};
 async function startLes(){try{LI=LI||await data('ssl/index.json')}catch(e){scherm('les').innerHTML=kop('<h1>Sabbatschoolles</h1>','')+geenNet;start.les=0;return}
  const x=S('lk');const h=huidigeLes();if(x&&x[0]){await les(x[0],x[1],true)}else if(h&&x===undefined)await les(h.p,h.n,false,new Date().getDay());else lesLijst()}
 async function lesLijst(){L.p=null;zet('lk',null);try{LI=LI||await data('ssl/index.json')}catch(e){return}const e=scherm('les'),h=huidigeLes();
- e.innerHTML=kop('<h1>Sabbatschoolles</h1>',knopZ+knopL)+`<div class="kol">${LI.delen.map((p,i)=>{const a=h?h.p===p.id:i===0;return`<details ${a?'open':''}><summary class="lrij" style="cursor:pointer;min-height:72px"><span><b style="font-size:21px;line-height:1.2">${esc(p.titel)}</b><small>${esc(p.naam)}</small></span>${ic('neer')}</summary><div class="rijen">${p.lessen.map(l=>`<button class="lrij ${h&&h.p===p.id&&h.n===l[0]?'nu':''}" data-l="${p.id}.${l[0]}"><b>${l[0]}</b><span>${esc(l[1])}<small>${l[2]?datum(l[2]):''}</small></span></button>`).join('')}</div></details>`}).join('')}</div>`;e.scrollTop=0;kopLos(e)}
+ e.innerHTML=kop('<h1>Sabbatschoolles</h1>',knopZ+knopL+knopI)+`<div class="kol">${LI.delen.map((p,i)=>{const a=h?h.p===p.id:i===0;return`<details ${a?'open':''}><summary class="lrij" style="cursor:pointer;min-height:72px"><span><b style="font-size:21px;line-height:1.2">${esc(p.titel)}</b><small>${esc(p.naam)}</small></span>${ic('neer')}</summary><div class="rijen">${p.lessen.map(l=>`<button class="lrij ${h&&h.p===p.id&&h.n===l[0]?'nu':''}" data-l="${p.id}.${l[0]}"><b>${l[0]}</b><span>${esc(l[1])}<small>${l[2]?datum(l[2]):''}</small></span></button>`).join('')}</div></details>`}).join('')}</div>`;e.scrollTop=0;kopLos(e)}
 const lnot=()=>D.ln||(D.ln={});
 async function les(p,n,stil=false,dag=null){
- if(!stil)gesch({s:'l',p,n});L.p=p;L.n=n;zet('lk',[p,n]);const e=scherm('les');const kp=t=>kop(`<button class="kiezer" data-lijst><span>Les ${n}</span>${ic('neer')}</button>`,`<button class="rond" data-st="-1" aria-label="Vorige les">${ic('terug')}</button><button class="rond" data-st="1" aria-label="Volgende les">${ic('verder')}</button>`+knopZ+knopL);
+ if(!stil)gesch({s:'l',p,n});L.p=p;L.n=n;zet('lk',[p,n]);const e=scherm('les');const kp=t=>kop(`<button class="kiezer" data-lijst><span>Les ${n}</span>${ic('neer')}</button>`,`<button class="rond" data-st="-1" aria-label="Vorige les">${ic('terug')}</button><button class="rond" data-st="1" aria-label="Volgende les">${ic('verder')}</button>`+knopZ+knopL+knopI);
  let d,w=null;if(!$('.leskop',e)||L.t!==p+n)e.innerHTML=kp()+'<div class="kol"><p style="padding:40px 0;color:var(--grijs)">Laden…</p></div>';
  try{LI=LI||await data('ssl/index.json');d=await data('ssl/'+p+'.json')}catch(x){e.innerHTML=kp()+`<div class="kol">${geenNet}</div>`;return}
  await letters();if(p==='2027h1')try{w=await data('ssl/wijding-2027h1.json')}catch(x){}
@@ -1945,7 +1959,7 @@ $('#start').addEventListener('click',()=>$('#start').classList.add('weg'));
 navTeken();
 $('.nav').onclick=e=>{if(e.target.closest('[data-ond]'))return onderdelen();const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;if(V.length){velDicht(V[0]);if(volT&&t!==tab)stapel.push({tab,sc:scherm(tab).scrollTop,plek:PLEK[tab]?PLEK[tab]():null,naam:volT.naam,vel:volT});volT=null;if(t===tab){stapelNa();weg();return}}if(t===tab){if(t==='lied'&&Z.n)liedLijst();else if(t==='egw'&&E.k)egwLijst();else if(t==='les'&&L.p)lesLijst();else scherm(t).scrollTo({top:0,behavior:'smooth'})}else ga(t);stapelNa();weg()};
 $('#terugpil').onclick=e=>{if(e.target.closest('[data-niet]')){stapel.length=0;weg()}else terug()};$('.waas').onclick=buiten;$('#vellen').addEventListener('click',e=>{const t=V[V.length-1],x=e.target.closest('.vel');if(x&&t&&x!==t.e&&!t.vol&&V.some(y=>y.e===x)){e.stopPropagation();e.preventDefault();buiten()}},true);
-$('#balk').innerHTML=[['kopie','Kopieer','kopie'],['les','Toevoegen aan de les','plus'],['onderwerp','Toevoegen aan onderwerp','map']].map(x=>`<button data-w="${x[0]}" aria-label="${x[1]}">${ic(x[2])}</button>`).join('')+Object.keys(KL).map(k=>`<button class="k" data-w="h" data-c="${k}" style="--c:${KL[k]}" aria-label="Markeer"></button>`).join('')+`<button data-w="u" aria-label="Onderstrepen"><u>U</u></button><button data-w="notitie" aria-label="Notitie">${ic('notitie')}</button><button data-w="wis" aria-label="Markering wissen">${ic('weg')}</button>`;
+$('#balk').innerHTML=[['kopie','Kopieer','kopie'],['les','Toevoegen aan de les','plus'],['onderwerp','Toevoegen aan onderwerp','map']].map(x=>`<button data-w="${x[0]}" aria-label="${x[1]}">${ic(x[2])}</button>`).join('')+Object.keys(KL).map(k=>`<button class="k" data-w="h" data-c="${k}" style="--c:${KL[k]}" aria-label="Markeer"></button>`).join('')+`<button class="kc" data-w="kleur" aria-label="Eigen kleur"></button><button data-w="u" aria-label="Onderstrepen"><u>U</u></button><button data-w="bd" aria-label="Dikgedrukt"><b>B</b></button><button data-w="notitie" aria-label="Notitie">${ic('notitie')}</button><button data-w="wis" aria-label="Markering wissen">${ic('weg')}</button>`;
 $('#balk').addEventListener('pointerdown',e=>e.preventDefault());$('#balk').addEventListener('click',e=>{const b=e.target.closest('button');if(b)balkDoe(b.dataset)});
 document.addEventListener('click',e=>{const t=e.target,d=t.closest('[data-doe]');if(d){({zoek:zoeken,menu:ontdek,inst:instellingen})[d.dataset.doe]();return}
  const l=t.closest('a[data-lied],.kr[data-lied]');if(l){lied(+l.dataset.lied);return}
