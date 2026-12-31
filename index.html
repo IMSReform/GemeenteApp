@@ -551,6 +551,7 @@ button.dtk:active .kaart{transform:translateY(3px);box-shadow:inset 0 1.5px 0 va
 .nav.een{left:auto;right:14px;transform:none;min-height:0;padding:0;opacity:.6}.nav.een:hover,.nav.een:focus-within{opacity:1}.nav.een .nb{min-width:0;width:46px;height:46px;padding:0}.nav.een span{display:none}
 .pres [data-doe=menu],.pres .notitie,.pres .plus,.pres .tip,.pres [data-druk]{display:none}.ond[role=radiogroup] [aria-checked=false] span{color:inherit}.pres mark:not(.k){background:none!important;text-decoration:none;border:0;color:inherit!important}
 .ond b svg{width:22px;height:22px;display:block}.ond button>svg{width:18px;height:18px;color:var(--grijs)}.vellijf>.duo.vul+.uitleg{margin-top:12px}
+mark.bd{font-weight:800}
 </style>
 </head>
 <body>
@@ -586,7 +587,7 @@ function nuBewaren(){clearTimeout(svT);try{localStorage.setItem('gemeente',JSON.
 const S=(k,d)=>D[k]===undefined?d:D[k],zet=(k,v)=>{D[k]=v;bewaar()};
 addEventListener('pagehide',nuBewaren);document.addEventListener('visibilitychange',()=>{if(document.hidden)nuBewaren()});
 let mT;function meld(t,knop,fn){const m=$('#meld');m.innerHTML=`<span>${esc(t)}</span>`;if(knop){const b=document.createElement('button');b.textContent=knop;b.onclick=()=>{m.classList.remove('aan');fn()};m.append(b)}m.classList.add('aan');clearTimeout(mT);mT=setTimeout(()=>m.classList.remove('aan'),knop?6000:2600)}
-const J={},GD=window.GD=window.GD||{},DV='v70';
+const J={},GD=window.GD=window.GD||{},DV='v71';
 function script(u){return new Promise((g,f)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();g()};s.onerror=()=>{s.remove();f(new Error(u))};document.head.append(s)})}
 function data(u){const k=u.replace(/\.json$/,'');return J[k]||(J[k]=(GD[k]?Promise.resolve():script('data/'+k+'.js?'+DV).catch(()=>script('data/'+k+'.js'))).then(()=>{if(!GD[k])throw 0;return GD[k]}).catch(e=>{delete J[k];throw e}))}
 const geenNet='<div class="leeg"><b>Dit kon niet geladen worden</b>Controleer je internetverbinding en probeer het opnieuw.</div>';
@@ -1246,7 +1247,7 @@ async function gRonde(){let fs,wijz=[];for(let p=0;p<4;p++){fs=await gLijst();co
   await gApi('upload/drive/v3/files/'+fs[0].id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json; charset=UTF-8'},body:inh});break}
  return[...new Set(wijz)]}
 function gSync(toon){if(!gAan())return Promise.resolve();if(GG.bezig){GG.nog=true;return GG.bezig}clearTimeout(GG.tik);
- const doe=async()=>{if(!navigator.onLine){gMeld('fout','Geen internet. Het gaat vanzelf verder.');return}if(!gOk()&&!await gVers()){gMeld('');if(toon)meld('Meld je opnieuw aan bij Google');return}gMeld('bezig');try{const w=await gRonde();gMeld('ok');sTeken(w);if(toon)meld('Alles is gesynchroniseerd')}catch(e){const a=e.message==='aanmelden';gMeld(a?'':'fout',a?'':/Google|Drive/.test(e.message)?e.message:'Synchroniseren lukte niet. Je gegevens staan veilig op dit apparaat.');if(toon)meld(a?'Meld je opnieuw aan bij Google':GG.fout)}};
+ const doe=async()=>{if(!navigator.onLine){gMeld('fout','Geen internet. Het gaat vanzelf verder.');return}if(!gOk()&&!await gVers()){gMeld('');if(toon)meld('Meld je opnieuw aan bij Google');return}gMeld('bezig');try{const w=await gRonde();try{w.push(...await sslRonde())}catch(e){console.warn(e.message)}gMeld('ok');sTeken(w);if(toon)meld('Alles is gesynchroniseerd')}catch(e){const a=e.message==='aanmelden';gMeld(a?'':'fout',a?'':/Google|Drive/.test(e.message)?e.message:'Synchroniseren lukte niet. Je gegevens staan veilig op dit apparaat.');if(toon)meld(a?'Meld je opnieuw aan bij Google':GG.fout)}};
  return GG.bezig=(navigator.locks?navigator.locks.request('gemeente-sync',doe):doe()).finally(()=>{GG.bezig=null;if(GG.nog){GG.nog=false;gPlan(3e3)}})}
 function gPlan(ms=15e3){if(!gAan())return;clearTimeout(GG.tik);GG.tik=setTimeout(()=>{if(sScan(D,Date.now()).vuil){nuBewaren();gSync()}},ms)}
 /* elke dag een reservekopie op dit apparaat, voordat er iets wordt samengevoegd */
@@ -1254,7 +1255,7 @@ const SY_ALLE=[...SY_O,...SY_S,'m','ln','fav','ow'];
 async function gReserve(){try{const l=await dbGet('reserve')||[],n=sPlat(D).size;if(!n||(l[0]&&isoV(new Date(l[0].t))===isoV(new Date())))return;const d={};SY_ALLE.forEach(k=>{if(D[k]!==undefined)d[k]=D[k]});l.unshift({t:Date.now(),n,d:JSON.parse(JSON.stringify(d))});await dbSet('reserve',l.slice(0,7))}catch(e){}}
 function sTeken(w){if(!w.length)return;if(V.length&&!V.every(o=>o.gsync)||KR||!getSelection().isCollapsed){setTimeout(()=>sTeken(w),2500);return}const heeft=r=>w.some(k=>r.test(k));
  new Set(w.filter(k=>k.startsWith('m|')).map(k=>k.slice(2).split('\t')[0])).forEach(herverf);if(heeft(/^v[kn]\|/)&&B.klaar)bijbel(B.b,B.c,0,0,true);if(heeft(/^ln\|/)&&L.p&&start.les)les(L.p,L.n,true);if(heeft(/^gz\|/)){if(start.berichten)tekenBerichten();stip()}if(heeft(/^s\|/)&&start.agenda)tekenAgenda()}
-function gVel(){const o=vel({titel:'Synchroniseren met Google',lijf:''});o.gsync=true;const teken=()=>{o.lijf.innerHTML=gAan()?`<p class="uitleg" data-gst aria-live="polite">${esc(gTekst())}</p><div class="knoppen">${gOk()?'<button class="knop" data-nu>Nu synchroniseren</button>':'<button class="knop" data-in>Opnieuw aanmelden</button>'}<button class="knop licht" data-los>Loskoppelen</button></div><p class="uitleg" style="margin-top:18px">Je notities, markeringen, citaten, onderwerpen, favorieten en leesplannen gaan vanzelf mee naar al je apparaten.</p>`
+function gVel(){const o=vel({titel:'Synchroniseren met Google',lijf:''});o.gsync=true;const teken=()=>{o.lijf.innerHTML=gAan()?`<p class="uitleg" data-gst aria-live="polite">${esc(gTekst())}</p><div class="knoppen">${gOk()?'<button class="knop" data-nu>Nu synchroniseren</button>':'<button class="knop" data-in>Opnieuw aanmelden</button>'}<button class="knop licht" data-los>Loskoppelen</button></div><p class="uitleg" style="margin-top:18px">Je notities, markeringen, citaten, onderwerpen, favorieten en leesplannen gaan vanzelf mee naar al je apparaten.</p><p class="uitleg">Gebruik je ook de Bijbel-app met hetzelfde Google-account? Dan loopt de Nederlandse Sabbatschoolles gelijk: wat je in de ene app markeert of toevoegt, komt ook in de andere.</p>`
   :`<p class="uitleg">Gebruik dezelfde notities, markeringen en favorieten op je telefoon, tablet en computer. Ze worden bewaard in je eigen Google Drive, in een map die alleen deze app kan openen.</p><p class="uitleg">Wat nu op dit apparaat staat, blijft staan en wordt samengevoegd.</p><div class="knoppen"><button class="knop" data-in>Verbinden met Google</button></div>`;
   o.lijf.insertAdjacentHTML('beforeend','<div data-rs></div>');dbGet('reserve').then(l=>{const e=$('[data-rs]',o.lijf);if(e&&l&&l.length)e.innerHTML='<h3>Reservekopieën op dit apparaat</h3>'+l.map((x,i)=>`<button class="lrij" data-r1="${i}">${ic('klok')}<span>${Hf(datum(isoV(new Date(x.t))))}, ${klok(new Date(x.t))}<small>${x.n} onderdelen</small></span>${ic('verder')}</button>`).join('')})};teken();
  o.lijf.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('in'in d)gVerbind();if('nu'in d){await gSync(true);teken()}if('los'in d)vraag('Dit apparaat loskoppelen?','Loskoppelen',()=>{GT={};gtBewaar();clearTimeout(GG.tik);teken();gRij();meld('Losgekoppeld. Je gegevens blijven op dit apparaat en in je Drive.')});
@@ -1262,6 +1263,60 @@ function gVel(){const o=vel({titel:'Synchroniseren met Google',lijf:''});o.gsync
 const gRij=()=>{const e=$('[data-gsync] small');if(e)e.textContent=gTekst()};
 function gStart(){if(!gAan())return;if(gNet){gSync(true);gVel()}else gVers().then(()=>{gMeld('');gSync()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(gOk()&&sScan(D,Date.now()).vuil){nuBewaren();gSync()}}else if(!D.sy||Date.now()-D.sy.t>6e4)gVers().then(()=>gSync())});addEventListener('online',()=>gSync())}
+/* SSLD: gedeelde les tussen de gemeente-app en de Bijbel-apps. DIT BLOK IS IN ALLE APPS GELIJK, niet per app aanpassen.
+   Bestand ssl_gedeeld.json in de verborgen appmap van Google Drive: {app:'ssl',v:1,e:{sleutel:[tijd, waarde of null (= verwijderd)]}}.
+   Sleutel: taal|pakket|m of n|plek<tab>vingerafdruk van de waarde. Wijzigen = oude weg + nieuwe erbij, dus tegelijk werken wist niets. */
+const SSLD=(()=>{
+ const vast=v=>Array.isArray(v)?'['+v.map(vast).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+vast(v[k])).join(',')+'}':JSON.stringify(v);
+ const hash=v=>{const s=vast(v);let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
+ const sleutel=(taal,pak,soort,plek,v)=>[taal,pak,soort,plek].join('|')+'\t'+hash(v);
+ const uiteen=k=>{const[a,h]=k.split('\t'),p=a.split('|');return{taal:p[0],pak:p[1],soort:p[2],plek:p.slice(3).join('|'),h}};
+ /* wat is er op dit toestel bijgekomen of verdwenen sinds de vorige keer? staat.e[sleutel]=[tijd, 1 aanwezig / 0 verwijderd] */
+ const kijk=(staat,nu,cur)=>{const eerst=!staat.e,e=staat.e||(staat.e={});
+  Object.keys(cur).forEach(k=>{const o=e[k];if(!o||!o[1])e[k]=[eerst?1:Math.max(nu,o?o[0]+1:0),1]});
+  const leven=Object.keys(e).filter(k=>e[k][1]),weg=leven.filter(k=>!(k in cur));
+  if(weg.length>20&&weg.length>leven.length/2)weg.forEach(k=>delete e[k]);/* lijkt op geheugenverlies: niet als verwijderd doorgeven */
+  else weg.forEach(k=>{e[k]=[Math.max(nu,e[k][0]+1),0]})};
+ const meng=(staat,cur,rem,nu,kan)=>{kijk(staat,nu,cur);const e=staat.e,uit={},zet=[];let anders=false;
+  new Set([...Object.keys(e),...Object.keys(rem)]).forEach(k=>{const L=e[k],R=rem[k];
+   if(!L&&!kan(k)){uit[k]=R;return}/* kent deze app niet: laten staan zoals het is */
+   const rp=R&&R[1]!==null?1:0,ik=L&&(!R||L[0]>R[0]||L[0]===R[0]&&L[1]>=rp),t=ik?L[0]:R[0],p=ik?L[1]:rp;
+   if(!p&&t>1&&t<nu-400*864e5){delete e[k];if(R)anders=true;if(k in cur)zet.push([k]);return}
+   const v=p?(k in cur?cur[k]:R&&R[1]):null;if(p&&!v){delete e[k];return}
+   if(p&&!(k in cur))zet.push([k,v]);if(!p&&k in cur)zet.push([k]);
+   e[k]=[t,p];uit[k]=[t,v];if(!R||R[0]!==t||rp!==p)anders=true});
+  return{e:uit,zet,anders}};
+ const NAAM='ssl_gedeeld.json';
+ /* o: {token, staat, haal() → {sleutel:waarde}, zet([[sleutel,waarde of niets],…]), kan(sleutel), bewaar()} */
+ async function ronde(o){
+  const api=async(u,x={})=>{const r=await fetch('https://www.googleapis.com/'+u,{...x,headers:{Authorization:'Bearer '+o.token,...(x.headers||{})}});if(!r.ok)throw Error('SSL-synchronisatie: Google gaf fout '+r.status);return r},
+  lijst=async()=>(await(await api('drive/v3/files?spaces=appDataFolder&orderBy=createdTime&fields=files(id,name,modifiedTime)&q='+encodeURIComponent(`name='${NAAM}'`))).json()).files||[],J='application/json; charset=UTF-8';let zet=[];
+  for(let p=0;p<4;p++){const fs=await lijst(),rem={};
+   for(const f of fs){const j=await(await api('drive/v3/files/'+f.id+'?alt=media')).json();if(!j||j.app!=='ssl'||j.v!==1||!j.e)throw Error('SSL-synchronisatie: bestand niet leesbaar, niets overschreven');
+    Object.entries(j.e).forEach(([k,v])=>{if(Array.isArray(v)&&(!rem[k]||v[0]>rem[k][0]))rem[k]=v})}
+   const m=meng(o.staat,await o.haal(),rem,Date.now(),o.kan);if(m.zet.length){o.zet(m.zet);zet=zet.concat(m.zet)}o.bewaar();
+   if(!m.anders||!Object.keys(m.e).length)break;const inh=JSON.stringify({app:'ssl',v:1,t:Date.now(),e:m.e});
+   if(!fs.length){const b='ssl'+Date.now();await api('upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:`--${b}\r\nContent-Type: ${J}\r\n\r\n${JSON.stringify({name:NAAM,parents:['appDataFolder']})}\r\n--${b}\r\nContent-Type: ${J}\r\n\r\n${inh}\r\n--${b}--`});if((await lijst()).length>1)continue;break}
+   const nu=(await lijst())[0];if(nu&&nu.id===fs[0].id&&nu.modifiedTime!==fs[0].modifiedTime&&p<3)continue;/* de andere app was net eerder */
+   await api('upload/drive/v3/files/'+fs[0].id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':J},body:inh});break}
+  return zet}
+ return{hash,sleutel,uiteen,meng,ronde}})();
+
+/* vertaler: zo bewaart de gemeente-app een markering of notitie, en zo staat hij in het gedeelde bestand.
+   Wat deze app niet precies kan tonen (een eigen kleur, commentaar), blijft in o bewaard en gaat ongewijzigd terug. */
+const SSK={o:'c',c:'q',b:'v'},SSG={c:'o',q:'c',v:'b',g:'c'};
+const ssRgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),ssKleur=c=>{if(KL[c])return c;if(!/^#[0-9a-f]{6}$/i.test(c||''))return'y';const a=ssRgb(c);return Object.keys(KL).sort((x,y)=>ssAf(a,ssRgb(KL[x]))-ssAf(a,ssRgb(KL[y])))[0]},ssAf=(a,b)=>a.reduce((s,x,i)=>s+(x-b[i])**2,0);
+const ssMuit=m=>m.o?{...m.o,s:m.s,e:m.e}:m.t==='h'?{t:'h',c:m.c,s:m.s,e:m.e}:m.t==='u'?{t:'u',c:'r',s:m.s,e:m.e}:m.t==='bd'?{t:'d',s:m.s,e:m.e}:{t:'n',s:m.s,e:m.e,x:m.x||''};
+const ssNuit=n=>{if(n.o)return n.o;const u={k:SSK[n.k]||'c',x:n.x};if(n.src)u.src=n.src;if(n.k==='b'){u.lbl=n.lbl;const r=vindRefs(n.lbl||'')[0];if(r&&r[0]===0&&r[4])u.ref=[r[2],r[3]-1,r[4],r[5]||r[4]]}return u};
+const ssMin=v=>{const m=v.t==='h'?{t:'h',c:ssKleur(v.c),s:v.s,e:v.e}:v.t==='u'?{t:'u',s:v.s,e:v.e}:v.t==='d'?{t:'bd',s:v.s,e:v.e}:{t:'n',s:v.s,e:v.e,x:v.x||''};if(SSLD.hash(ssMuit(m))!==SSLD.hash(v))m.o=v;return m};
+const ssNin=v=>{const n={k:SSG[v.k]||'o',x:v.x};if(v.k==='v')n.lbl=v.lbl||'';const src=v.k==='g'?[v.title,v.lbl,v.src].filter(Boolean).join(', '):v.src;if(src)n.src=src;if(SSLD.hash(ssNuit(n))!==SSLD.hash(v))n.o=v;return n};
+const ssKan=k=>{const u=SSLD.uiteen(k);return u.taal==='nl'&&(u.soort==='m'?/^\d+:\d+(#q)?$/:/^\d+:(\d+a?|pre)$/).test(u.plek)};
+async function ssHaal(){const cur={},P={};for(const[k,a]of Object.entries(D.ln||{})){const[p,...r]=k.split(':');(a||[]).forEach(n=>{const v=ssNuit(n);cur[SSLD.sleutel('nl',p,'n',r.join(':'),v)]=v})}
+ for(const[k,a]of Object.entries(D.m||{})){const q=/^l:([^:]+):(\d+):(\d+)$/.exec(k);if(!q||!a.length)continue;const d=P[q[1]]||(P[q[1]]=await data('ssl/'+q[1]+'.json')),l=d.lessons.find(x=>x.n===+q[2]),b=l&&l.blocks[+q[3]];if(!b)continue;a.forEach(m=>{const v=ssMuit(m);cur[SSLD.sleutel('nl',q[1],'m',q[2]+':'+q[3]+(b.t==='q'?'#q':''),v)]=v})}return cur}
+function ssZet(l){l.forEach(([k,v])=>{const u=SSLD.uiteen(k),n=u.soort==='n',o=n?lnot():merk(),s=n?u.pak+':'+u.plek:'l:'+u.pak+':'+u.plek.replace('#q',''),a=o[s]||[],i=a.findIndex(x=>SSLD.hash((n?ssNuit:ssMuit)(x))===u.h);
+  if(v===undefined){if(i>=0)a.splice(i,1)}else if(i<0)a.push((n?ssNin:ssMin)(v));if(a.length)o[s]=a;else delete o[s]})}
+/* na de gewone synchronisatie: de les gelijk maken met de Bijbel-app. Lukt dat niet, dan gaat de rest gewoon door */
+async function sslRonde(){D.ssld=D.ssld||{};const z=await SSLD.ronde({token:GT.t,staat:D.ssld,haal:ssHaal,zet:ssZet,kan:ssKan,bewaar:nuBewaren});return[...new Set(z.map(([k])=>{const u=SSLD.uiteen(k);return u.soort==='n'?`ln|${u.pak}:${u.plek}\t`:`m|l:${u.pak}:${u.plek.replace('#q','')}\t`}))]}
 /* ---------- bladmuziek: noten staan als korte tekst in data/noten.js; Verovio tekent ze, de browser speelt ze ---------- */
 let NT=null,VRV=null;
 const mDU={w:4,h:2,q:1,e:.5,s:.25,t:.125,v:1/3,k:2/3},mKR='FCGDAEB',mMO='BEADGCF',mHT={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -1518,7 +1573,7 @@ async function les(p,n,stil=false,dag=null){
   else if(b.t==='v')uit+=`<div class="blok bv">${b.ref?`<button class="lref" data-r="${b.ref[0]}.${b.ref[1]+1}.${b.ref[2]}.${b.ref[3]||0}">${esc(b.lbl||rn(b.ref[0],b.ref[1]+1,b.ref[2],b.ref[3]))}</button>`:''}<div class="lees" data-k="${k}">${tk(b.x,k,false)}</div></div>`+(b.nop?'':nots(K(i)));
   else if(b.t==='e')uit+=`<div class="blok"><div class="lees" data-k="${k}">${tk(b.x,k)}</div>${b.src?(b.eg?`<button class="bron" data-eg="${b.eg.join('.')}">${esc(b.src)}</button>`:`<span class="bron">${esc(b.src)}</span>`):b.eg?`<button class="bron" data-eg="${b.eg.join('.')}">${BK[b.eg[0]][0]}</button>`:''}</div>`+(b.plus?nots(K(i)):'');
   else uit+=`<div class="blok lees" data-k="${k}">${tk(b.x,k)}</div>`});
- e.innerHTML=kp()+`<div class="kol"><div class="leskop"><p>${esc(d.name)}${l.book?', '+esc(l.book):''}</p><h1>${esc(l.title)}</h1><p>${l.iso?Hf(datum(l.iso,1)):esc(l.date||'')}</p><button class="pil druk" data-druk>${ic('print')}Afdrukken</button></div><div class="dagen">${dl.map(x=>`<div class="dagv ${x[1]===nu?'nu':''}" data-d="${x[0]}">${x.slice(2).map(n=>`<button data-vr="${n}" aria-label="Vraag ${n}"><i>${n}</i></button>`).join('')}<button data-dag="${x[0]}" aria-label="${DAG[x[0]%7]}">${['Zo','Ma','Di','Wo','Do','Vr','Sa'][x[0]%7]}</button></div>`).join('')}</div>${uit}
+ e.innerHTML=kp()+`<div class="kol"><div class="leskop"><p>${esc(d.name)}${l.book?', '+esc(l.book):''}</p><h1>${esc(l.title)}</h1><p>${l.iso?Hf(datum(l.iso,1)):esc(l.date||'')}</p><button class="pil druk" data-druk>${ic('print')}Afdrukken</button></div><div class="dagen">${dl.map(x=>`<div class="dagv ${x[1]===nu?'nu':''}" data-d="${x[0]}">${x.slice(2).map(n=>`<button data-vr="${n}" aria-label="Vraag ${n}"><i>${n}</i></button>`).join('')}<button data-dag="${x[0]}" aria-label="${DAG[x[0]%7]}">${['Zo','Ma','Di','Wo','Do','Vr','Sa'][x[0]%7]}</button></div>`).join('')}</div>${(lnot()[p+':'+n+':pre']||[]).length?nots(p+':'+n+':pre'):''}${uit}
  <div class="blader">${d.lessons.some(x=>x.n===n-1)?`<button data-st="-1">Les ${n-1}</button>`:''}${d.lessons.some(x=>x.n===n+1)?`<button data-st="1">Les ${n+1}</button>`:''}</div></div>`;
  bovenBlad(e);L.w=w;if(dag!==null&&$('#ld'+dag))$('#ld'+dag).scrollIntoView();else e.scrollTop=stil?(sc&&L.o===p+n?sc:(D.ls||{})[p+':'+n]||0):0;L.o=p+n;dagMerk();kopLos(e)}
 let dmT;function dagMerk(){if(dmT)return;dmT=requestAnimationFrame(()=>{dmT=0;const e=scherm('les');let a=-1;$$('.ldag[id]',e).forEach(x=>{if(x.getBoundingClientRect().top<230)a=+x.id.slice(2)});$$('.dagv',e).forEach(b=>b.classList.toggle('aan',+b.dataset.d===a))})}
