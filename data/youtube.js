@@ -1,6 +1,12 @@
 (window.GD=window.GD||{})["youtube"]={
 "v": [
 [
+"d0yitczzRyY",
+"Nieuwjaarsboodschap 2027",
+"2026-12-31T01:00:56Z",
+0
+],
+[
 "MdptSeItRxA",
 "Moet je God eerst begrijpen voordat je Hem kunt vertrouwen?",
 "2026-12-26T23:00:21Z",
@@ -98,7 +104,7 @@
 "PLuw7zz581Ps4eX4fnzPxpv2db9hMR-vgH": "2024-12-21",
 "PLuw7zz581Ps7i7lpgcI16hxdg3uP2WzYL": "2024-12-06",
 "PLuw7zz581Ps6eLiIHTCpl9AIHKSL9K-xs": "2021-07-08",
-"PLuw7zz581Ps6VpNxGW9cuQXCQ7E3W1amK": "2024-12-26",
+"PLuw7zz581Ps6VpNxGW9cuQXCQ7E3W1amK": "2026-12-31",
 "PLOcWajDlOD0o": "2026-12-25",
 "PLuw7zz581Ps5v9j3BuVQnCsfWO9fmHXuR": "2026-06-25",
 "PLuw7zz581Ps4WXaipOOmF1nSOr9p4P2z1": "2025-12-24",
