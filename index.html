@@ -572,7 +572,7 @@ function nuBewaren(){clearTimeout(svT);try{localStorage.setItem('gemeente',JSON.
 const S=(k,d)=>D[k]===undefined?d:D[k],zet=(k,v)=>{D[k]=v;bewaar()};
 addEventListener('pagehide',nuBewaren);document.addEventListener('visibilitychange',()=>{if(document.hidden)nuBewaren()});
 let mT;function meld(t,knop,fn){const m=$('#meld');m.innerHTML=`<span>${esc(t)}</span>`;if(knop){const b=document.createElement('button');b.textContent=knop;b.onclick=()=>{m.classList.remove('aan');fn()};m.append(b)}m.classList.add('aan');clearTimeout(mT);mT=setTimeout(()=>m.classList.remove('aan'),knop?6000:2600)}
-const J={},GD=window.GD=window.GD||{},DV='v66';
+const J={},GD=window.GD=window.GD||{},DV='v68';
 function script(u){return new Promise((g,f)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();g()};s.onerror=()=>{s.remove();f(new Error(u))};document.head.append(s)})}
 function data(u){const k=u.replace(/\.json$/,'');return J[k]||(J[k]=(GD[k]?Promise.resolve():script('data/'+k+'.js?'+DV).catch(()=>script('data/'+k+'.js'))).then(()=>{if(!GD[k])throw 0;return GD[k]}).catch(e=>{delete J[k];throw e}))}
 const geenNet='<div class="leeg"><b>Dit kon niet geladen worden</b>Controleer je internetverbinding en probeer het opnieuw.</div>';
@@ -1126,6 +1126,8 @@ const YTN='UULFv5SQgBP1dG6CrbbOaWBuUA';
 const YTS='UUSHv5SQgBP1dG6CrbbOaWBuUA',GHD={};function ghData(n){return GHD[n]||(GHD[n]=(async()=>{let l=null;const m=/^([\w-]+)\.github\.io$/.exec(location.hostname),rp=location.pathname.split('/')[1];
  if(m&&rp)try{const r=await fetch(`https://raw.githubusercontent.com/${m[1]}/${rp}/HEAD/data/${n}.js`,{cache:'no-cache'});if(r.ok){const t=await r.text();l=JSON.parse(t.slice(t.indexOf(']=')+2).trim().replace(/;$/,''))}}catch(e){}
  if(!l)l=await data(n+'.json').catch(()=>({}));setTimeout(()=>{delete GHD[n]},6e5);return l})())}
+/* voor een verwijderde video geeft YouTube een klein grijs plaatje (120 breed): die video laten we niet zien */
+document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.naturalWidth===120){const b=i.closest('[data-wv]');if(b)b.remove()}},true);
 /* vol: op het tabblad Video's, met de laatste video's in plaats van alleen die van deze week */
 async function weekVideos(h,vol){const y=await ghData('youtube'),nu=Date.now(),g=nu-6*864e5,al=(Array.isArray(y)?y:y.v||[]).map(v=>({id:v[0],t:v[1],d:Date.parse(v[4]||v[2]),k:v[3]})).sort((a,b)=>b.d-a.d);if(!h||!h.isConnected||!al.length)return;
  const straks=al.filter(v=>v.d>nu).reverse(),l=al.filter(v=>v.d<=nu),/* alles van deze week, aangevuld met de vorige tot de rij vol is (r = aantal per rij op de computer); op de telefoon minstens 4 */
@@ -1307,7 +1309,7 @@ const naTekst=()=>(S('kleurna',0)/10).toFixed(1).replace('.',',')+' seconde';
 const geluidNa=()=>{const l=AC&&AC.outputLatency;return l>0&&l<3?l:0};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lz]');if(!b)return;e.stopPropagation();zet('kleurna',Math.max(-5,Math.min(20,S('kleurna',0)+ +b.dataset.lz)));$$('[data-lzt]').forEach(y=>y.textContent=naTekst())},true);
 /* het keuzemenu met instrumenten, bij de tekst en bij de bladmuziek */
-const instrKeuze=()=>`<div class="ldrop"><button class="pil" data-lin aria-haspopup="true" aria-expanded="false"></button><div class="lmenu" role="group" aria-label="Instrumenten" hidden>${Object.keys(INS).map(i=>`<button data-lk="${i}"><i>${ic('ok')}</i>${INS[i][0]}</button>${STIJL[i]?`<div class="mstl" role="group" aria-label="${INS[i][0]}, speelwijze" data-sr="${i}">${stijlKnoppen(i)}</div>`:''}`).join('')}<div class="mgel"><span>Kleur later<small data-lzt>${naTekst()}</small></span><button data-lz="-1" aria-label="Kleur eerder">−</button><button data-lz="1" aria-label="Kleur later">+</button></div></div></div>`;
+const instrKeuze=()=>`<div class="ldrop"><button class="pil" data-lin aria-haspopup="true" aria-expanded="false"></button><div class="lmenu" role="group" aria-label="Instrumenten" hidden>${Object.keys(INS).map(i=>`<button data-lk="${i}"><i>${ic('ok')}</i>${INS[i][0]}</button>${STIJL[i]?`<div class="mstl" role="group" aria-label="${INS[i][0]}, speelwijze" data-sr="${i}">${stijlKnoppen(i)}</div>`:''}`).join('')}<div class="mgel"><span>Vertraging noten<small data-lzt>${naTekst()}</small></span><button data-lz="-1" aria-label="Noten eerder laten oplichten">−</button><button data-lz="1" aria-label="Noten later laten oplichten">+</button></div></div></div>`;
 const instrStand=(e,l)=>{const d=$('[data-lin]',e);d.innerHTML=`${INS[l[0]][0]}${l.length>1?` +${l.length-1}`:''}${ic('neer')}`;d.setAttribute('aria-label','Instrumenten: '+l.map(y=>INS[y][0]).join(', '));$$('[data-lk]',e).forEach(b=>b.setAttribute('aria-pressed',l.includes(b.dataset.lk)));stijlStand(e,l)};
 /* per maat: begin, einde, volle lengte, plaats van het begin binnen de volle maat (opmaat) en de tel */
 function maten(st){let vr=0,vv=0;return st[0].map((mt,i)=>{const a=mt[0].t,l=mt[mt.length-1],e=l.t+l.d,[p,q]=(st.maat?st.maat[i]:'4/4').split('/').map(Number),vol=4*p/q,len=e-a,heel=len>vol-1e-6;const off=heel?0:i===0?vol-len:vr>1e-6&&Math.abs(vr+len-vv)<1e-6?vr:0;vr=heel||off?0:len;vv=vol;return{a,e,vol,off,drie:q===8&&p%3===0,p,q}})}

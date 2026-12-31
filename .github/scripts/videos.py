@@ -3,7 +3,7 @@
 data/youtube.js : v = nieuwste video's [id, titel, datum, short, begintijd van een geplande premiere], p = datum van de nieuwste video per afspeellijst
 data/ytinfo.js  : de beschrijving bij elke video (samenvatting en hoofdstukken)
 """
-import datetime, json, re, sys, time, urllib.request
+import datetime, json, re, sys, time, urllib.error, urllib.request
 import xml.etree.ElementTree as ET
 
 FEED = 'https://www.youtube.com/feeds/videos.xml?'
@@ -48,6 +48,17 @@ def gepland(vid):
     return t.strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
+def weg(vid):
+    """Waar als YouTube zegt dat de video niet meer bestaat of prive is. Bij twijfel: niet weg."""
+    try:
+        urllib.request.urlopen(urllib.request.Request('https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=' + vid, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()
+    except urllib.error.HTTPError as fout:
+        return fout.code in (403, 404)
+    except Exception as fout:
+        print('controle', vid, fout)
+    return False
+
+
 def uitleg(t):
     """Regels met alleen hashtags weg, dubbele witregels weg."""
     r = [x.rstrip() for x in t.splitlines() if not re.fullmatch(r'\s*(#\S+\s*)+', x)]
@@ -74,6 +85,14 @@ def main():
         sys.exit('YouTube gaf geen lijst; er is niets veranderd.')
     yt, info = open_js('youtube', {'v': [], 'p': {}}), open_js('ytinfo', {})
     info.update({v[0]: d for v, d in nieuw if d})
+    # De lijst van YouTube heeft de nieuwste video's. Staat een video uit diezelfde tijd er niet in, dan is hij verwijderd.
+    lijst, oudste = {v[0] for v, _ in nieuw}, min(v[2] for v, _ in nieuw)
+    dagelijks = datetime.datetime.now(datetime.timezone.utc).hour < 3
+    for v in list(yt['v']):
+        if v[0] not in lijst and (v[2] > oudste or dagelijks and weg(v[0])):
+            print('verwijderd', v[0], v[1])
+            yt['v'].remove(v)
+            info.pop(v[0], None)
     alles = {v[0]: v for v in yt['v']}
     alles.update({v[0]: v for v, _ in nieuw})
     yt['v'] = sorted(alles.values(), key=lambda v: v[2], reverse=True)[:40]
@@ -83,7 +102,7 @@ def main():
         if begin:
             v.append(begin)
     # Alle afspeellijsten: de eerste keer en daarna een keer per dag.
-    if len(info) < 100 or datetime.datetime.now(datetime.timezone.utc).hour < 3:
+    if len(info) < 100 or dagelijks:
         for _, lijsten in open_js('kanaal', []):
             for p in lijsten:
                 xml = haal('playlist_id=' + p[0], 2)

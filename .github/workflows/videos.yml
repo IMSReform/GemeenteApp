@@ -1,9 +1,13 @@
-# Haalt een paar keer per dag de nieuwste video's van het YouTube-kanaal op.
+# Haalt de nieuwste video's van het YouTube-kanaal op en haalt verwijderde video's weg.
+# GitHub slaat vaak beurten over; daarom staat het elk half uur, en ook na elke push.
 name: Nieuwste video's
 on:
   schedule:
-    - cron: '23 */3 * * *'
+    - cron: '11,41 * * * *'
+  push:
+    branches: [main]
   workflow_dispatch:
+concurrency: videos
 permissions:
   contents: write
 jobs:
