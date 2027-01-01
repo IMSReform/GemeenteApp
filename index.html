@@ -597,7 +597,7 @@ function nuBewaren(){clearTimeout(svT);try{localStorage.setItem('gemeente',JSON.
 const S=(k,d)=>D[k]===undefined?d:D[k],zet=(k,v)=>{D[k]=v;bewaar()};
 addEventListener('pagehide',nuBewaren);document.addEventListener('visibilitychange',()=>{if(document.hidden)nuBewaren()});
 let mT;function meld(t,knop,fn){const m=$('#meld');m.innerHTML=`<span>${esc(t)}</span>`;if(knop){const b=document.createElement('button');b.textContent=knop;b.onclick=()=>{m.classList.remove('aan');fn()};m.append(b)}m.classList.add('aan');clearTimeout(mT);mT=setTimeout(()=>m.classList.remove('aan'),knop?6000:2600)}
-const J={},GD=window.GD=window.GD||{},DV='v82';
+const J={},GD=window.GD=window.GD||{},DV='v83';
 function script(u){return new Promise((g,f)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();g()};s.onerror=()=>{s.remove();f(new Error(u))};document.head.append(s)})}
 function data(u){const k=u.replace(/\.json$/,'');return J[k]||(J[k]=(GD[k]?Promise.resolve():script('data/'+k+'.js?'+DV).catch(()=>script('data/'+k+'.js'))).then(()=>{if(!GD[k])throw 0;return GD[k]}).catch(e=>{delete J[k];throw e}))}
 const geenNet='<div class="leeg"><b>Dit kon niet geladen worden</b>Controleer je internetverbinding en probeer het opnieuw.</div>';
@@ -1217,11 +1217,17 @@ const VI=new Map(),vW=t=>{const r=[];for(const m of t.matchAll(/[\p{L}\p{N}]+/gu
 function venZet(k,i){const o=VI.get(k);if(!o||o.x!==i.x||o.bk!==i.bk)VI.set(k,i);else o.src=i.src;return k}
 function bkVan(src){const t=(src||'').toLowerCase();return Object.keys(BK).filter(k=>t.includes(BK[k][0].toLowerCase())).sort((a,b)=>BK[b][0].length-BK[a][0].length)[0]}
 /* zoekt de alinea's bij een zelf toegevoegd citaat */
-function venZoek(B,i){const q=vW(i.x).map(w=>w[0]),blz=(/blz\.?\s*(\d+)/.exec(i.src||'')||[])[1];if(!q.length)return null;B.zw=B.zw||B.ch.map(h=>h.p.map(p=>' '+vW(p[1]).map(w=>w[0]).join(' ')+' '));
- const n=Math.min(8,q.length);for(let a=0;a+n<=q.length;a+=n){const z=' '+q.slice(a,a+n).join(' ')+' ',R=[];B.zw.forEach((h,c)=>{let b='';h.forEach((t,p)=>{b=B.ch[c].p[p][0]||b;if(t.includes(z))R.push([c,p,b===blz])})});if(R.length){const r=R.find(x=>x[2])||R[0];return[r[0],r[1]]}}return null}
+function venZoek(B,i){const q=vW(i.x).map(w=>w[0]),blz=(/blz\.?\s*(\d+)/.exec(i.src||'')||[])[1];if(!q.length)return null;const zw=B.zw||B.ch.map(h=>h.p.map(p=>' '+vW(p[1]).map(w=>w[0]).join(' ')+' '));
+ const n=Math.min(8,q.length);for(let a=0;a+n<=q.length;a+=n){const z=' '+q.slice(a,a+n).join(' ')+' ',R=[];zw.forEach((h,c)=>{let b='';h.forEach((t,p)=>{b=B.ch[c].p[p][0]||b;if(t.includes(z))R.push([c,p,b===blz])})});if(R.length){const r=R.find(x=>x[2])||R[0];return[r[0],r[1]]}}return null}
+/* een citaat zonder bronveld: de bron staat in de laatste regel, of de boeken worden er een keer op nagezocht (D.vp onthoudt het antwoord) */
+const bronRegel=x=>/^([\s\S]+?)\s*\n\s*[-–—(]+\s*(.{4,90}?)\)?\s*$/.exec(x||''),venHash=x=>SSLD.hash({x});
+function venBoek(x){if(x.k==='b')return;const r=bronRegel(x.x),b=bkVan(x.src)||r&&bkVan(r[2]);if(b)return b;if(x.src||vW(x.x).length<8)return;const v=(D.vp||{})[venHash(x.x)];if(v===undefined)venWacht(x.x);return v||undefined}
+const vq=new Set();let vqB=0;async function venWacht(t){vq.add(t);if(vqB)return;vqB=1;let n=0;try{await new Promise(r=>setTimeout(r,400));const vol=[...new Set([...Object.keys(merk()).filter(k=>k[0]==='e').map(k=>k.split(':')[1]),...Object.keys(BK)])].filter(k=>BK[k]);
+  const open=new Set(vq);for(const k of vol){if(!open.size)break;const B=await data('egw/'+k+'.json');for(const x of[...open])if(venZoek(B,{x})){(D.vp||(D.vp={}))[venHash(x)]=k;open.delete(x);n++}await new Promise(r=>setTimeout(r))}
+  open.forEach(x=>{(D.vp||(D.vp={}))[venHash(x)]=0});nuBewaren()}catch(e){}vq.clear();vqB=0;if(n&&L.p&&start.les)les(L.p,L.n,true)}
 /* legt de woorden van het citaat naast die van het boek; kleine verschillen (Zijn/zijn, weggelaten stukken) mogen */
 async function venster(k){const i=VI.get(k);if(!i||!i.bk)return null;if(i.m!==undefined)return i.m;const B=await data('egw/'+i.bk+'.json');if(i.m!==undefined)return i.m;const pl=i.c===undefined?venZoek(B,i):[i.c,i.p];if(!pl||!B.ch[pl[0]])return i.m=null;
- const Q=vW(i.x),W=[];for(let p=Math.max(0,pl[1]-3);p<Math.min(B.ch[pl[0]].p.length,pl[1]+14);p++)vW(B.ch[pl[0]].p[p][1]).forEach(w=>W.push([w[0],w[1],w[2],p]));
+ const Q=vW(i.x),W=[];for(let p=Math.max(0,pl[1]-3);p<Math.min(B.ch[pl[0]].p.length,pl[1]+8+4*i.x.split('\n').length+Math.ceil(i.x.length/250));p++)vW(B.ch[pl[0]].p[p][1]).forEach(w=>W.push([w[0],w[1],w[2],p]));
  const n=Q.length,m=W.length,w=m+1,T=new Uint16Array((n+1)*w);
  for(let a=n-1;a>=0;a--)for(let b=m-1;b>=0;b--)T[a*w+b]=Q[a][0]===W[b][0]?T[(a+1)*w+b+1]+1:Math.max(T[(a+1)*w+b],T[a*w+b+1]);
  let P=[];for(let a=0,b=0;a<n&&b<m;){if(Q[a][0]===W[b][0]&&T[a*w+b]===T[(a+1)*w+b+1]+1){P.push([a,b]);a++;b++}else if(T[(a+1)*w+b]>=T[a*w+b+1])a++;else b++}
@@ -1645,7 +1651,7 @@ async function les(p,n,stil=false,dag=null){
  await letters();if(p==='2027h1')try{w=await data('ssl/wijding-2027h1.json')}catch(x){}
  if(L.p!==p||L.n!==n)return;const l=d.lessons.find(x=>x.n===n);if(!l)return lesLijst();const sc=e.scrollTop;L.t=p+n;L.d=d;
  let di=-1,uit='';const nu=isoV(new Date()),dl=[];const K=i=>p+':'+n+':'+i;
- const nots=(k)=>(lnot()[k]||[]).map((x,j)=>`<div class="notitie">${x.k==='b'?`<b>${esc(x.lbl)}</b>`:''}${x.k==='c'&&bkVan(x.src)?(q=>`<span data-k="${q}">${tk(x.x,q)}</span>`)(venZet('q:'+k+':'+j,{bk:bkVan(x.src),x:x.x,src:x.src})):verf(x.x,null)}${x.src?`<span class="bron">${esc(x.src)}</span>`:''}<button class="rond" data-nk="${k}" data-nj="${j}" aria-label="Wijzig">${ic('pen')}</button></div>`).join('')+`<div class="plus"><button data-plus="${k}" aria-label="Opmerking, citaat of Bijbeltekst toevoegen">${ic('plus')}</button></div>`;
+ const nots=(k)=>(lnot()[k]||[]).map((x,j)=>`<div class="notitie">${x.k==='b'?`<b>${esc(x.lbl)}</b>`:''}${venBoek(x)?(q=>`<span data-k="${q}">${tk(x.x,q)}</span>`)(venZet('q:'+k+':'+j,{bk:venBoek(x),x:x.x,src:x.src||(bronRegel(x.x)||[])[2]})):verf(x.x,null)}${x.src?`<span class="bron">${esc(x.src)}</span>`:''}<button class="rond" data-nk="${k}" data-nj="${j}" aria-label="Wijzig">${ic('pen')}</button></div>`).join('')+`<div class="plus"><button data-plus="${k}" aria-label="Opmerking, citaat of Bijbeltekst toevoegen">${ic('plus')}</button></div>`;
  l.blocks.forEach((b,i)=>{const k='l:'+K(i);
   if(b.t==='h'){const isD=/^(zon|maan|dins|woens|donder|vrij|sab)/i.test(b.x);if(isD)di++;const iso=isD&&l.iso?isoV(plusD(vIso(l.iso),di-6)):'';if(isD)dl.push([di,iso]);const t=b.x==='VOOR VERDERE STUDIE'?'Voor verdere studie':b.x.replace(/^(\S+) — /,'$1: ');
    uit+=`<div class="ldag" ${isD?`id="ld${di}"`:''}><h2>${esc(t)}</h2></div>${w&&w[iso]&&isD?`<button class="wijd" data-w="${iso}">${ic('zon')}<span><b>Wijding</b><small>${w[iso].e.map((x,j)=>(j?'Avond ':'Ochtend ')+rn(x[0][0],x[0][1]+1,x[0][2],x[0][3])).join('<br>')}</small></span>${ic('verder')}</button>`:''}`+(b.k==='key'||(!isD&&i===0)?'':'')}
@@ -1685,12 +1691,12 @@ function lesNotitie(k,j){const oud=j!==undefined?lnot()[k][j]:null;let s=oud?oud
   if(d.ref){const f=d.ref.split('.').map(Number);q('.ntz').value=rn(f[0],f[1],f[2]);o.lijf.scrollTop=0;plaats1(f[0],f[1],f[2],0)}
   if(d.eg){const[bk,c,i]=d.eg.split('.');beurt++;q('.ntz').value=GD['egw/'+bk].ch[+c].p[+i][1];src=bronVan('e:'+bk+':'+c+':'+i);q('[data-uit]').innerHTML='';toonK();o.lijf.scrollTop=0}
   if('weg'in d){const a=lnot()[k];a.splice(j,1);if(!a.length)delete lnot()[k];bewaar();o.dicht();her();meld('Verwijderd','Ongedaan maken',()=>{(lnot()[k]||(lnot()[k]=[])).splice(j,0,oud);bewaar();her()})}
-  if('ok'in d){if(s==='b'){if(keus)klaar({k:'b',lbl:keus.lbl,x:keus.x})}else{const x=q('.ntz').value.trim();if(x)klaar({k:s,x,...(s==='c'&&src?{src}:{})})}}}}
+  if('ok'in d){if(s==='b'){if(keus)klaar({k:'b',lbl:keus.lbl,x:keus.x})}else{let x=q('.ntz').value.trim();const r=!src&&bronRegel(x);if(r&&bkVan(r[2])){x=r[1].trim();src=r[2].trim();s='c'}if(x)klaar({k:s,x,...(s==='c'&&src?{src}:{})})}}}}
 
 /* les afdrukken op A4, 11 pt */
 const DO=()=>({not:1,wij:0,...S('druk',{})});
 function drukMaak(){const l=L.d&&L.d.lessons.find(x=>x.n===L.n);if(!l)return false;const op=DO();let h=$('#druk');if(!h){h=document.createElement('div');h.id='druk';document.body.append(h)}
- const vf=(b,k)=>op.not?verf(b.x,k,false):esc(b.x),nots=k=>op.not?(lnot()[k]||[]).map((x,j)=>`<div class="dn">${x.k==='b'?`<b>${esc(x.lbl)}</b> `:''}${x.k==='c'&&VI.has('q:'+k+':'+j)?verf(x.x,'q:'+k+':'+j,false):esc(x.x)}${x.src?` <i>${esc(x.src)}</i>`:''}</div>`).join(''):'';let di=-1;
+ const vf=(b,k)=>op.not?verf(b.x,k,false):esc(b.x),nots=k=>op.not?(lnot()[k]||[]).map((x,j)=>`<div class="dn">${x.k==='b'?`<b>${esc(x.lbl)}</b> `:''}${x.k!=='b'&&VI.has('q:'+k+':'+j)&&VI.get('q:'+k+':'+j).x===x.x?verf(x.x,'q:'+k+':'+j,false):esc(x.x)}${x.src?` <i>${esc(x.src)}</i>`:''}</div>`).join(''):'';let di=-1;
  const uit=l.blocks.map((b,i)=>{const K=L.p+':'+L.n+':'+i,k='l:'+K;
   if(b.t==='h'){const d=/^(zon|maan|dins|woens|donder|vrij|sab)/i.test(b.x);if(d)di++;const w=op.wij&&d&&l.iso&&L.w&&L.w[isoV(plusD(vIso(l.iso),di-6))];
    return`<h2>${esc(b.x==='VOOR VERDERE STUDIE'?'Voor verdere studie':b.x.replace(/^(\S+) — /,'$1: '))}</h2>`+(w?w.e.map((x,j)=>`<div class="dw"><b>${j?'Avond':'Ochtend'}, ${rn(x[0][0],x[0][1]+1,x[0][2],x[0][3])}</b> ${esc(x[1])} <i>${esc(x[2])}</i></div>`).join(''):'')}
