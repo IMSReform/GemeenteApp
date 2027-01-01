@@ -1,6 +1,12 @@
 (window.GD=window.GD||{})["youtube"]={
 "v": [
 [
+"cBCJqWT1vBw",
+"Water werd wijn – Het eerste wonder van Jezus | Wekelijkse bijbelstudie 2 januari 2027",
+"2027-01-01T14:42:33Z",
+0
+],
+[
 "Zv639qbDlF4",
 "Nieuwjaarsboodschap 2027",
 "2026-12-31T07:20:49Z",
