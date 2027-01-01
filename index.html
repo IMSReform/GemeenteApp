@@ -597,7 +597,7 @@ function nuBewaren(){clearTimeout(svT);try{localStorage.setItem('gemeente',JSON.
 const S=(k,d)=>D[k]===undefined?d:D[k],zet=(k,v)=>{D[k]=v;bewaar()};
 addEventListener('pagehide',nuBewaren);document.addEventListener('visibilitychange',()=>{if(document.hidden)nuBewaren()});
 let mT;function meld(t,knop,fn){const m=$('#meld');m.innerHTML=`<span>${esc(t)}</span>`;if(knop){const b=document.createElement('button');b.textContent=knop;b.onclick=()=>{m.classList.remove('aan');fn()};m.append(b)}m.classList.add('aan');clearTimeout(mT);mT=setTimeout(()=>m.classList.remove('aan'),knop?6000:2600)}
-const J={},GD=window.GD=window.GD||{},DV='v80';
+const J={},GD=window.GD=window.GD||{},DV='v82';
 function script(u){return new Promise((g,f)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();g()};s.onerror=()=>{s.remove();f(new Error(u))};document.head.append(s)})}
 function data(u){const k=u.replace(/\.json$/,'');return J[k]||(J[k]=(GD[k]?Promise.resolve():script('data/'+k+'.js?'+DV).catch(()=>script('data/'+k+'.js'))).then(()=>{if(!GD[k])throw 0;return GD[k]}).catch(e=>{delete J[k];throw e}))}
 const geenNet='<div class="leeg"><b>Dit kon niet geladen worden</b>Controleer je internetverbinding en probeer het opnieuw.</div>';
@@ -713,17 +713,18 @@ function jezusDelen(t,k){if(!JZ||S('rood',1)===0)return[];const m=/^v:\w+:(\d+)\
   return best<0?Math.round(d):begin?best:best-1};
  for(let i=0;i+1<r.length;i+=2){const a=punt(r[i],true),b=punt(r[i+1],false);if(b>a)u.push([a,b])}return u}
 function verf(t,key,refs=true,extra=[]){
- const ms=(key&&merk()[key])||[],fr=refs?vindRefs(t):[];extra.forEach(r=>{if(!fr.some(x=>x[0]<r[1]&&r[0]<x[1]))fr.push([r[0],r[1],r[2],r[3],r[4],r[5]])});
+ const ms=key?msVan(key):[],fr=refs?vindRefs(t):[];extra.forEach(r=>{if(!fr.some(x=>x[0]<r[1]&&r[0]<x[1]))fr.push([r[0],r[1],r[2],r[3],r[4],r[5]])});
  const jz=jezusDelen(t,key);
  if(!ms.length&&!fr.length&&!jz.length)return esc(t);
  const cut=new Set([0,t.length]);ms.forEach(m=>{cut.add(Math.max(0,m.s));cut.add(Math.min(t.length,m.e))});fr.forEach(r=>{cut.add(r[0]);cut.add(r[1])});jz.forEach(r=>{cut.add(r[0]);cut.add(r[1])});
  const c=[...cut].sort((a,b)=>a-b),mv=[...ms.entries()].sort((x,y)=>(y[1].t==='u')-(x[1].t==='u'));let h='';
- for(let i=0;i<c.length-1;i++){const a=c[i],b=c[i+1];let s=esc(t.slice(a,b));if(jz.some(r=>r[0]<=a&&r[1]>=b))s=`<span class="jz">${s}</span>`;mv.forEach(([j,m])=>{if(m.s<=a&&m.e>=b)s=`<mark class="${mCls(m)}"${mSt(m)}${m.t==='n'?` data-n="${j}"`:''}>${s}</mark>`});
+ for(let i=0;i<c.length-1;i++){const a=c[i],b=c[i+1];let s=esc(t.slice(a,b));if(jz.some(r=>r[0]<=a&&r[1]>=b))s=`<span class="jz">${s}</span>`;mv.forEach(([j,m])=>{if(m.s<=a&&m.e>=b)s=`<mark class="${mCls(m)}"${mSt(m)}${m.t==='n'?m.bk?` data-n="${m.bk[1]}" data-nb="${m.bk[0]}"`:` data-n="${j}"`:''}>${s}</mark>`});
   const r=fr.find(r=>r[0]<=a&&r[1]>=b);if(r)s=`<a class="ref" role="button" tabindex="0" data-r="${r.slice(2,6).join('.')}">${s}</a>`;h+=s}
  return h}
 const T0=new Map();/* sleutel -> [tekst, refs, extra] */
 const tk=(t,key,refs=true,extra=[])=>{T0.set(key,[t,refs,extra]);return verf(t,key,refs,extra)};
 const herverf=k=>{const x=T0.get(k);if(x)$$(`[data-k="${CSS.escape(k)}"]`).forEach(e=>{e.innerHTML=verf(x[0],k,x[1],x[2])})};
+const herverf_=k=>herverf(k);
 function snij(arr,s,e,ty){const u=[];arr.forEach(m=>{if((ty&&m.t!==ty)||m.e<=s||m.s>=e){u.push(m);return}if(m.s<s)u.push({...m,e:s});if(m.e>e)u.push({...m,s:e})});return u}
 function keuze(){const s=getSelection();if(!KR&&(!s||s.isCollapsed||!s.rangeCount))return[];const r=KR||s.getRangeAt(0);let n=r.commonAncestorContainer;if(n.nodeType===3)n=n.parentNode;const één=n.closest&&n.closest('[data-k]');
  return(één?[één]:$$('[data-k]',n).filter(e=>r.intersectsNode(e))).map(el=>{const f=document.createRange();f.selectNodeContents(el);const q=r.cloneRange();if(q.compareBoundaryPoints(Range.START_TO_START,f)<0)q.setStart(f.startContainer,f.startOffset);if(q.compareBoundaryPoints(Range.END_TO_END,f)>0)q.setEnd(f.endContainer,f.endOffset);
@@ -764,16 +765,24 @@ function rek(w,p){const u=document.createRange();if(p.compareBoundaryPoints(Rang
   const p=puntTekst(x,y,KC);if(p){KR=rek(TS.w,p);verfKeuze()}},{passive:false});
  document.addEventListener('touchend',v=>{const t=TS;stop();if(!t)return;if(t.aan){if(v.cancelable)v.preventDefault();KT=Date.now();if(!KR)return;KR=heelWoord(KR);verfKeuze();toonBalk()}else if(t.tik&&KR)wisKeuze()},{passive:false});
  document.addEventListener('touchcancel',()=>{const t=TS;stop();if(t&&t.aan&&KR)toonBalk()});addEventListener('resize',()=>verfKeuze())}
+/* gekopieerde tekst van Ellen White krijgt de bron mee: "- De Wens der Eeuwen, blz. 121-122" (zonder bladzijden: het hoofdstuk) */
+function kopBron(g){const a=g[0].k.split(':'),z=g[g.length-1].k.split(':');if(a[0]==='c'||a[0]==='q')return bronVan(g[0].k);if(a[0]!=='e')return'';const h=((GD['egw/'+a[1]]||{}).ch||[])[+a[2]];if(!h)return bronVan(g[0].k);
+ const blz=i=>{for(;i>=0;i--)if(h.p[i][0])return h.p[i][0];return''},x=blz(+a[3]),y=blz(+z[3]),n=h.r||h.n;return BK[a[1]][0]+', '+(x||y?'blz. '+(x&&y&&x!==y?x+'-'+y:x||y):n?'hoofdstuk '+n:h.t)}
+/* markeringen staan per alinea; een citaat in de les kijkt mee naar zijn plek in het boek (zie vensters) */
+const kopTekst=g=>{const b=kopBron(g);return g.map(x=>T0.get(x.k)[0].slice(x.s,x.e)).join('\n')+(b?'\n- '+b:'')};
+document.addEventListener('copy',v=>{const s=getSelection();if(KR||!s||s.isCollapsed||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''))return;const g=keuze();if(!g.length||!/^[ecq]:/.test(g[0].k))return;v.clipboardData.setData('text/plain',kopTekst(g));v.preventDefault()});
 let ULM=false;
 function balkDoe(d){const g=gekozen;if(!g.length)return;const klaar=()=>{wisKeuze();getSelection().removeAllRanges();ULM=false;$('#balk').classList.remove('aan','ulm');$('[data-w=u]',$('#balk')).classList.remove('aan')};
  if(d.w==='onderwerp'){const x=g.map(x=>T0.get(x.k)[0].slice(x.s,x.e)).join('\n');klaar();naarOnderwerp({x,src:bronVan(g[0].k)});return}
  if(d.w==='les'){const it=lesItem(g);klaar();naarLes(it);return}
- if(d.w==='kopie'){kopieer(g.map(x=>T0.get(x.k)[0].slice(x.s,x.e)).join('\n'));klaar();return}
- if(d.w==='notitie'){const x=g[g.length-1];klaar();notitieVel('',t=>{if(!t)return;const a=merk()[x.k]||(merk()[x.k]=[]);a.push({t:'n',s:x.s,e:x.e,x:t});bewaar();herverf(x.k)});return}
+ if(d.w==='kopie'){kopieer(kopTekst(g));klaar();return}
+ if(d.w==='notitie'){const x=g[g.length-1];klaar();notitieVel('',async t=>{if(!t)return;if(x.k[0]==='q'){const r=await inBoek(x);if(!r)return;x.k=r[0][0];x.s=r[0][1];x.e=r[0][2]}const a=merk()[x.k]||(merk()[x.k]=[]);a.push({t:'n',s:x.s,e:x.e,x:t});bewaar();herverf(x.k);vensterVers([x.k])});return}
  if(d.w==='u'){ULM=!ULM;$('#balk').classList.toggle('ulm',ULM);$('[data-w=u]',$('#balk')).classList.toggle('aan',ULM);return}
  if(d.w==='kleur'){const ul=ULM,g0=g.map(x=>({...x})),i=document.createElement('input');i.type='color';i.value='#ff8800';i.style.cssText='position:fixed;opacity:0;pointer-events:none;left:0;top:0';document.documentElement.appendChild(i);let ok=0;i.addEventListener('change',()=>{if(ok++)return;i.remove();toe(g0,ul?{w:'uc',c:i.value}:{w:'h',c:i.value});klaar()});i.click();return}
  toe(g,ULM&&d.w==='h'?{w:'uc',c:LU[d.c]}:d);klaar()}
-function toe(g,d){g.forEach(x=>{let a=merk()[x.k]||[];if(d.w==='wis')a=snij(a,x.s,x.e);else if(d.w==='bd'){const dek=a.some(m=>m.t==='bd'&&m.s<=x.s&&m.e>=x.e);a=snij(a,x.s,x.e,'bd');if(!dek)a=[...a,{t:'bd',s:x.s,e:x.e}]}else if(d.w==='uc')a=[...snij(a,x.s,x.e,'u'),{t:'u',c:d.c,s:x.s,e:x.e}];else a=[...snij(a,x.s,x.e,'h'),{t:'h',c:d.c,s:x.s,e:x.e}];if(a.length)merk()[x.k]=a;else delete merk()[x.k];herverf(x.k)});bewaar()}
+function toe1(k,s,e,d){let a=merk()[k]||[];if(d.w==='wis')a=snij(a,s,e);else{const t=d.w==='uc'?'u':d.w;a=snij(a,s,e,t);if(d.aan!==0)a=[...a,t==='bd'?{t,s,e}:{t,c:d.c,s,e}]}if(a.length)merk()[k]=a;else delete merk()[k];herverf(k)}
+function toe(g,d){if(d.w==='bd'){const a=msVan(g[0].k);d={w:'bd',aan:a.some(m=>m.t==='bd'&&m.s<=g[0].s&&m.e>=g[0].e)?0:1}}else d={w:d.w,c:d.c};
+ g.forEach(x=>{if(x.k[0]!=='q')toe1(x.k,x.s,x.e,d)});bewaar();spiegel(g.map(x=>({...x})),d)}
 function notitieVel(tekst,ok,weg){const o=vel({titel:'Notitie',lijf:`<textarea aria-label="Notitie" placeholder="Schrijf je notitie">${esc(tekst)}</textarea><div class="knoppen"><button class="knop" data-ok>Bewaren</button>${weg?'<button class="knop fout" data-weg>Verwijderen</button>':''}</div>`});
  const a=$('textarea',o.e);setTimeout(()=>a.focus(),350);$('[data-ok]',o.e).onclick=()=>{o.dicht();ok(a.value.trim())};if(weg)$('[data-weg]',o.e).onclick=()=>{o.dicht();weg()}}
 
@@ -1062,7 +1071,7 @@ function planKlaar(id){const p=PL.find(x=>x[0]===id);pp()[id]=Math.min(p[2].leng
 
 /* onderwerpen */
 const ow=()=>D.ow||(D.ow=[]);
-function bronVan(k){const p=k.split(':');if(p[0]==='o'){const x=(GD.overons||[]).find(y=>y.id===p[1]);return'Over onze gemeente'+(x?', '+x.t:'')}if(p[0]==='v'){const[b,c,v]=p[2].split('.');return rn(+b,+c,+v)+', '+TR[p[1]][1]}if(p[0]==='e'){const a=GD['egw/'+p[1]];let bl='';if(a)for(let i=+p[3];i>=0&&!bl;i--)bl=a.ch[+p[2]].p[i][0];return BK[p[1]][0]+(bl?', blz. '+bl:'')}if(p[0]==='c'){const[b,c,v]=p[1].split('.').map(Number),G=GD['egwk/'+b],x=G&&(G.k[c+'.'+v]||[]).find(y=>y[4]===p[2]);return'Ellen G. White'+(x&&x[2]?', '+x[2]:' bij '+rn(b,c,v))}if(p[0]==='l')return'Sabbatschoolles '+p[2]+', '+(LI&&(LI.delen.find(d=>d.id===p[1])||{}).titel||'');return''}
+function bronVan(k){const p=k.split(':');if(p[0]==='q')return(VI.get(k)||{}).src||'';if(p[0]==='o'){const x=(GD.overons||[]).find(y=>y.id===p[1]);return'Over onze gemeente'+(x?', '+x.t:'')}if(p[0]==='v'){const[b,c,v]=p[2].split('.');return rn(+b,+c,+v)+', '+TR[p[1]][1]}if(p[0]==='e'){const a=GD['egw/'+p[1]];let bl='';if(a)for(let i=+p[3];i>=0&&!bl;i--)bl=a.ch[+p[2]].p[i][0];return BK[p[1]][0]+(bl?', blz. '+bl:'')}if(p[0]==='c'){const[b,c,v]=p[1].split('.').map(Number),G=GD['egwk/'+b],x=G&&(G.k[c+'.'+v]||[]).find(y=>y[4]===p[2]);return'Ellen G. White'+(x&&x[2]?', '+x[2]:' bij '+rn(b,c,v))}if(p[0]==='l')return'Sabbatschoolles '+p[2]+', '+(LI&&(LI.delen.find(d=>d.id===p[1])||{}).titel||'');return''}
 function naarOnderwerp(item){const voeg=t=>{t.i.push(item);bewaar();o.dicht();meld('Toegevoegd aan '+t.n)};const o=vel({titel:'Toevoegen aan onderwerp',lijf:ow().map((t,i)=>`<button class="lrij" data-i="${i}">${ic('map')}<span>${esc(t.n)}<small>${t.i.length} ${t.i.length===1?'tekst':'teksten'}</small></span></button>`).join('')+`<form><label class="veld">Nieuw onderwerp<input required placeholder="Bijvoorbeeld Geloof"></label><div class="knoppen"><button class="knop">Maken en toevoegen</button></div></form>`});
  o.lijf.onclick=e=>{const b=e.target.closest('[data-i]');if(b)voeg(ow()[+b.dataset.i])};$('form',o.e).onsubmit=e=>{e.preventDefault();const t={id:nieuwId(),n:$('input',o.e).value.trim(),t:'',i:[]};if(!t.n)return;ow().unshift(t);voeg(t)}}
 function onderwerpen(){const o=vel({vol:true,titel:'Onderwerpen',rechts:`<button class="pil" data-nw>Nieuw</button>`,lijf:'<div></div>'});const teken=()=>{o.lijf.firstElementChild.innerHTML=ow().map((t,i)=>`<button class="lrij" data-i="${i}">${ic('map')}<span>${esc(t.n)}<small>${t.i.length} ${t.i.length===1?'tekst':'teksten'}</small></span>${ic('verder')}</button>`).join('')||'<div class="leeg"><b>Nog geen onderwerpen</b>Maak een onderwerp en verzamel er Bijbelteksten, citaten en je eigen gedachten in. Handig voor een studie of preek.</div>'};teken();
@@ -1200,6 +1209,52 @@ function speellijst(id,naam,begin){let p=null,dicht=false,ids=[];const kort=id==
    onError:()=>{const i=Math.max(0,nu());meld('Deze video speelt alleen op YouTube','Open',()=>window.open('https://www.youtube.com/watch?v='+(ids[i]||''),'_blank','noopener'))}}})}).catch(fout);
  $('[data-inf]',o.lijf).onclick=e=>{const b=e.target.closest('button');if(!b)return;if('ml'in b.dataset){$('.ysam',o.lijf).classList.remove('dicht');b.remove()}else if(b.dataset.t&&p){p.seekTo(+b.dataset.t,true);p.playVideo();$$('.yh',o.lijf).forEach(x=>x.classList.toggle('nu',x===b))}};
  l.onclick=e=>{const b=e.target.closest('[data-i]');if(b&&p&&p.playVideoAt){o.lijf.scrollTop=0;info(b.dataset.v);p.playVideoAt(+b.dataset.i);$$('.yv',l).forEach(x=>x.classList.toggle('nu',x===b))}}}
+
+/* ---------- vensters: een citaat in de les en zijn plek in het boek delen hun markeringen ----------
+   q:<plek in de les>:<n> = citaat dat je zelf toevoegde: markeringen staan alleen in het boek.
+   l:<les> met een EGW-bron = citaat van de les zelf: markeringen staan in de les en ook in het boek. */
+const VI=new Map(),vW=t=>{const r=[];for(const m of t.matchAll(/[\p{L}\p{N}]+/gu))r.push([m[0].toLowerCase(),m.index,m.index+m[0].length]);return r};
+function venZet(k,i){const o=VI.get(k);if(!o||o.x!==i.x||o.bk!==i.bk)VI.set(k,i);else o.src=i.src;return k}
+function bkVan(src){const t=(src||'').toLowerCase();return Object.keys(BK).filter(k=>t.includes(BK[k][0].toLowerCase())).sort((a,b)=>BK[b][0].length-BK[a][0].length)[0]}
+/* zoekt de alinea's bij een zelf toegevoegd citaat */
+function venZoek(B,i){const q=vW(i.x).map(w=>w[0]),blz=(/blz\.?\s*(\d+)/.exec(i.src||'')||[])[1];if(!q.length)return null;B.zw=B.zw||B.ch.map(h=>h.p.map(p=>' '+vW(p[1]).map(w=>w[0]).join(' ')+' '));
+ const n=Math.min(8,q.length);for(let a=0;a+n<=q.length;a+=n){const z=' '+q.slice(a,a+n).join(' ')+' ',R=[];B.zw.forEach((h,c)=>{let b='';h.forEach((t,p)=>{b=B.ch[c].p[p][0]||b;if(t.includes(z))R.push([c,p,b===blz])})});if(R.length){const r=R.find(x=>x[2])||R[0];return[r[0],r[1]]}}return null}
+/* legt de woorden van het citaat naast die van het boek; kleine verschillen (Zijn/zijn, weggelaten stukken) mogen */
+async function venster(k){const i=VI.get(k);if(!i||!i.bk)return null;if(i.m!==undefined)return i.m;const B=await data('egw/'+i.bk+'.json');if(i.m!==undefined)return i.m;const pl=i.c===undefined?venZoek(B,i):[i.c,i.p];if(!pl||!B.ch[pl[0]])return i.m=null;
+ const Q=vW(i.x),W=[];for(let p=Math.max(0,pl[1]-3);p<Math.min(B.ch[pl[0]].p.length,pl[1]+14);p++)vW(B.ch[pl[0]].p[p][1]).forEach(w=>W.push([w[0],w[1],w[2],p]));
+ const n=Q.length,m=W.length,w=m+1,T=new Uint16Array((n+1)*w);
+ for(let a=n-1;a>=0;a--)for(let b=m-1;b>=0;b--)T[a*w+b]=Q[a][0]===W[b][0]?T[(a+1)*w+b+1]+1:Math.max(T[(a+1)*w+b],T[a*w+b+1]);
+ let P=[];for(let a=0,b=0;a<n&&b<m;){if(Q[a][0]===W[b][0]&&T[a*w+b]===T[(a+1)*w+b+1]+1){P.push([a,b]);a++;b++}else if(T[(a+1)*w+b]>=T[a*w+b+1])a++;else b++}
+ /* alleen reeksen van drie woorden of meer tellen (of het hele citaat) */
+ const R=[];P.forEach(x=>{const r=R[R.length-1],l=r&&r[r.length-1];if(l&&x[0]===l[0]+1&&x[1]===l[1]+1)r.push(x);else R.push([x])});P=R.filter(r=>r.length>2||r.length===n).flat();
+ if(P.length<n*.5)return i.m=null;
+ const pre='e:'+i.bk+':'+pl[0]+':';return i.m={t:B.ch[pl[0]].p,w:P.map(([a,b])=>({a,b,q:Q[a],k:pre+W[b][3],p:W[b][3],z:W[b]})),ks:new Set(P.map(x=>pre+W[x[1]][3]))}}
+/* zet een bereik om: heen = van citaat naar boek, anders terug */
+function venNaar(M,s,e,heen,tq,bk){const L=M.w.filter(x=>heen?x.q[2]>s&&x.q[1]<e:x.k===bk&&x.z[2]>s&&x.z[1]<e),G=[];L.forEach(x=>{const g=G[G.length-1],l=g&&g[g.length-1];if(l&&l.k===x.k&&x.b-l.b<6&&x.a-l.a<6)g.push(x);else G.push([x])});
+ return G.map((g,n)=>{const f=g[0],l=g[g.length-1],V=x=>heen?x.q:x.z,N=x=>heen?x.z:x.q,A=heen?tq:M.t[f.p][1],C=heen?M.t[f.p][1]:tq;let a=N(f)[1]+Math.max(0,s-V(f)[1]),b=N(l)[2]-Math.max(0,V(l)[2]-e);
+  if(!n)for(let u=V(f)[1];u>s&&a>0&&A[u-1]===C[a-1];u--)a--;if(n===G.length-1)for(let u=V(l)[2];u<e&&b<C.length&&A[u]===C[b];u++)b++;return[f.k,a,b]}).filter(r=>r[2]>r[1])}
+/* alle markeringen die bij een tekst horen, ook die uit het boek */
+function msVan(k){const eig=merk()[k]||[],i=VI.get(k),M=i&&i.m;if(!M)return eig;const u=[...eig];
+ M.ks.forEach(b=>(merk()[b]||[]).forEach((m,j)=>venNaar(M,m.s,m.e,false,i.x,b).forEach(r=>{let d=[{...m,s:r[1],e:r[2],bk:[b,j]}];eig.forEach(x=>{if(x.t===m.t&&m.t!=='n')d=snij(d,x.s,x.e)});u.push(...d)})));return u}
+async function inBoek(x){let M=null;try{M=await venster(x.k)}catch(e){}const r=M?venNaar(M,x.s,x.e,true,VI.get(x.k).x):[];if(r.length)return r;if(x.k[0]==='q')meld('Deze tekst is niet in het boek gevonden');return null}
+/* na een wijziging in een boek: de citaten die daarbij horen opnieuw tekenen */
+async function vensterVers(ks){const bs=new Set(ks.filter(k=>k[0]==='e').map(k=>k.split(':')[1]));if(!bs.size)return;for(const[k,i]of VI)if(bs.has(i.bk)){try{const M=await venster(k);if(M&&ks.some(x=>M.ks.has(x)))herverf(k)}catch(e){}}}
+/* de citaten van de les waar zelf al iets gemarkeerd is, met hun boek */
+async function lesCitaten(bk){const u=[];for(const k of Object.keys(merk())){const q=/^l:([^:]+):(\d+):(\d+)$/.exec(k);if(!q)continue;let b;try{b=((await data('ssl/'+q[1]+'.json')).lessons.find(x=>x.n===+q[2])||{blocks:[]}).blocks[+q[3]]}catch(e){continue}if(b&&b.eg&&(!bk||bk===b.eg[0])){venZet(k,{bk:b.eg[0],c:b.eg[1],p:b.eg[2],x:b.x,src:b.src});u.push(k)}}return u}
+async function spiegel(g,d){const ks=[];let n=0;
+ for(const x of g)if(x.k[0]==='e'){ks.push(x.k);for(const k of await lesCitaten(x.k.split(':')[1])){try{const M=await venster(k);if(M&&M.ks.has(x.k))venNaar(M,x.s,x.e,false,VI.get(k).x,x.k).forEach(r=>{toe1(k,r[1],r[2],d);n++})}catch(e){}}}
+  else if(VI.has(x.k)){const r=await inBoek(x);if(r)r.forEach(y=>{toe1(y[0],y[1],y[2],d);ks.push(y[0]);n++})}
+ if(n)bewaar();await vensterVers(ks)}
+/* wat via de Bijbel-app binnenkomt ook aan de andere kant bijwerken: eerst wat weg is, dan wat nieuw is */
+async function spiegelIn(l){l=l.filter(x=>x[1].t!=='n');const voor=JSON.stringify(merk());await lesCitaten();const ks=new Set;
+ for(const weg of[1,0])for(const[k,m,w]of l)if(!!w===!!weg){const d=w?{w:m.t,aan:0}:{w:m.t,c:m.c};
+  if(k[0]==='e'){ks.add(k);if(w)for(const[v,i]of VI)if(v[0]==='l'&&i.bk===k.split(':')[1]&&merk()[v]){const M=await venster(v).catch(()=>null);if(M&&M.ks.has(k))venNaar(M,m.s,m.e,false,i.x,k).forEach(r=>toe1(v,r[1],r[2],d))}}
+  else{if(!VI.has(k)){const q=k.split(':'),b=(((await data('ssl/'+q[1]+'.json')).lessons.find(x=>x.n===+q[2])||{}).blocks||[])[+q[3]];if(!b||!b.eg)continue;venZet(k,{bk:b.eg[0],c:b.eg[1],p:b.eg[2],x:b.x,src:b.src})}
+   const M=await venster(k).catch(()=>null);if(M)venNaar(M,m.s,m.e,true,VI.get(k).x).forEach(r=>{toe1(r[0],r[1],r[2],d);ks.add(r[0])})}}
+ await vensterVers([...ks]);if(JSON.stringify(merk())!==voor)bewaar()}
+/* eenmalig: wat al in de les gemarkeerd was ook in het boek zetten */
+async function venEerst(){if(D.vsp)return;try{const l=[];for(const k of await lesCitaten())(merk()[k]||[]).forEach(m=>l.push([k,m,0]));if(l.length)await spiegelIn(l);D.vsp=1;nuBewaren()}catch(e){}}
+setTimeout(venEerst,4000);
 /* ---------- synchroniseren met Google Drive ----------
    Elk onderdeel (een notitie, een markering, een citaat bij de les) heeft een eigen tijdstempel. Samenvoegen
    kiest per onderdeel de nieuwste; verwijderen telt alleen als iemand het echt heeft verwijderd. Wat op een
@@ -1336,10 +1391,11 @@ async function ssHaal(){const cur={},P={};for(const[k,a]of Object.entries(D.ln||
  /* EGW-boeken: e = markering of streep, x = notitie bij een zin (die kent de Bijbel-app niet) */
  for(const[k,a]of Object.entries(D.m||{})){const g=/^e:(\w+):(\d+:\d+)$/.exec(k);if(g){a.forEach(m=>{const v=ssE(m);cur[SSLD.sleutel('nl',g[1],v.t==='n'||v.t==='d'?'x':'e',g[2],v)]=v});continue}const q=/^l:([^:]+):(\d+):(\d+)$/.exec(k);if(!q||!a.length)continue;const d=P[q[1]]||(P[q[1]]=await data('ssl/'+q[1]+'.json')),l=d.lessons.find(x=>x.n===+q[2]),b=l&&l.blocks[+q[3]];if(!b)continue;a.forEach(m=>{const v=ssMuit(m);cur[SSLD.sleutel('nl',q[1],'m',q[2]+':'+q[3]+(b.t==='q'?'#q':''),v)]=v})}return cur}
 const ssPlek=u=>(u.soort==='m'?'l:':'e:')+u.pak+':'+u.plek.replace('#q','');
+let ssIn=[];
 function ssZet(l){l.forEach(([k,v])=>{const u=SSLD.uiteen(k),n=u.soort==='n',o=n?lnot():merk(),s=n?u.pak+':'+u.plek:ssPlek(u),a=o[s]||[],i=a.findIndex(x=>SSLD.hash((n?ssNuit:u.soort==='m'?ssMuit:ssE)(x))===u.h);
-  if(v===undefined){if(i>=0)a.splice(i,1)}else if(i<0)a.push((n?ssNin:ssMin)(v));if(a.length)o[s]=a;else delete o[s]})}
+  if(v===undefined){if(i>=0){const w=a.splice(i,1)[0];if(!n)ssIn.push([s,w,1])}}else if(i<0){const w=(n?ssNin:ssMin)(v);a.push(w);if(!n)ssIn.push([s,w,0])}if(a.length)o[s]=a;else delete o[s]})}
 /* na de gewone synchronisatie: de les gelijk maken met de Bijbel-app. Lukt dat niet, dan gaat de rest gewoon door */
-async function sslRonde(){D.ssld=D.ssld||{};const z=await SSLD.ronde({token:GT.t,staat:D.ssld,haal:ssHaal,zet:ssZet,kan:ssKan,bewaar:nuBewaren});return[...new Set(z.map(([k])=>{const u=SSLD.uiteen(k);return u.soort==='n'?`ln|${u.pak}:${u.plek}\t`:`m|${ssPlek(u)}\t`}))]}
+async function sslRonde(){D.ssld=D.ssld||{};const z=await SSLD.ronde({token:GT.t,staat:D.ssld,haal:ssHaal,zet:ssZet,kan:ssKan,bewaar:nuBewaren});if(ssIn.length){const l=ssIn;ssIn=[];await spiegelIn(l).catch(()=>{})}return[...new Set(z.map(([k])=>{const u=SSLD.uiteen(k);return u.soort==='n'?`ln|${u.pak}:${u.plek}\t`:`m|${ssPlek(u)}\t`}))]}
 /* ---------- bladmuziek: noten staan als korte tekst in data/noten.js; Verovio tekent ze, de browser speelt ze ---------- */
 let NT=null,VRV=null;
 const mDU={w:4,h:2,q:1,e:.5,s:.25,t:.125,v:1/3,k:2/3},mKR='FCGDAEB',mMO='BEADGCF',mHT={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -1589,16 +1645,17 @@ async function les(p,n,stil=false,dag=null){
  await letters();if(p==='2027h1')try{w=await data('ssl/wijding-2027h1.json')}catch(x){}
  if(L.p!==p||L.n!==n)return;const l=d.lessons.find(x=>x.n===n);if(!l)return lesLijst();const sc=e.scrollTop;L.t=p+n;L.d=d;
  let di=-1,uit='';const nu=isoV(new Date()),dl=[];const K=i=>p+':'+n+':'+i;
- const nots=(k)=>(lnot()[k]||[]).map((x,j)=>`<div class="notitie">${x.k==='b'?`<b>${esc(x.lbl)}</b>`:''}${verf(x.x,null)}${x.src?`<span class="bron">${esc(x.src)}</span>`:''}<button class="rond" data-nk="${k}" data-nj="${j}" aria-label="Wijzig">${ic('pen')}</button></div>`).join('')+`<div class="plus"><button data-plus="${k}" aria-label="Opmerking, citaat of Bijbeltekst toevoegen">${ic('plus')}</button></div>`;
+ const nots=(k)=>(lnot()[k]||[]).map((x,j)=>`<div class="notitie">${x.k==='b'?`<b>${esc(x.lbl)}</b>`:''}${x.k==='c'&&bkVan(x.src)?(q=>`<span data-k="${q}">${tk(x.x,q)}</span>`)(venZet('q:'+k+':'+j,{bk:bkVan(x.src),x:x.x,src:x.src})):verf(x.x,null)}${x.src?`<span class="bron">${esc(x.src)}</span>`:''}<button class="rond" data-nk="${k}" data-nj="${j}" aria-label="Wijzig">${ic('pen')}</button></div>`).join('')+`<div class="plus"><button data-plus="${k}" aria-label="Opmerking, citaat of Bijbeltekst toevoegen">${ic('plus')}</button></div>`;
  l.blocks.forEach((b,i)=>{const k='l:'+K(i);
   if(b.t==='h'){const isD=/^(zon|maan|dins|woens|donder|vrij|sab)/i.test(b.x);if(isD)di++;const iso=isD&&l.iso?isoV(plusD(vIso(l.iso),di-6)):'';if(isD)dl.push([di,iso]);const t=b.x==='VOOR VERDERE STUDIE'?'Voor verdere studie':b.x.replace(/^(\S+) — /,'$1: ');
    uit+=`<div class="ldag" ${isD?`id="ld${di}"`:''}><h2>${esc(t)}</h2></div>${w&&w[iso]&&isD?`<button class="wijd" data-w="${iso}">${ic('zon')}<span><b>Wijding</b><small>${w[iso].e.map((x,j)=>(j?'Avond ':'Ochtend ')+rn(x[0][0],x[0][1]+1,x[0][2],x[0][3])).join('<br>')}</small></span>${ic('verder')}</button>`:''}`+(b.k==='key'||(!isD&&i===0)?'':'')}
   else if(b.t==='q'){if(dl.length&&b.n!=null)dl[dl.length-1].push(b.n);uit+=`<div class="vraag" ${b.n!=null?`id="lq${b.n}"`:''}>${b.n!=null?`<b>${b.n}</b>`:''}<span data-k="${k}">${tk(b.x,k,false)}</span></div>`+nots(K(i)+'a')}
   else if(b.t==='v')uit+=`<div class="blok bv">${b.ref?`<button class="lref" data-r="${b.ref[0]}.${b.ref[1]+1}.${b.ref[2]}.${b.ref[3]||0}">${esc(b.lbl||rn(b.ref[0],b.ref[1]+1,b.ref[2],b.ref[3]))}</button>`:''}<div class="lees" data-k="${k}">${tk(b.x,k,false)}</div></div>`+(b.nop?'':nots(K(i)));
-  else if(b.t==='e')uit+=`<div class="blok"><div class="lees" data-k="${k}">${tk(b.x,k)}</div>${b.src?(b.eg?`<button class="bron" data-eg="${b.eg.join('.')}">${esc(b.src)}</button>`:`<span class="bron">${esc(b.src)}</span>`):b.eg?`<button class="bron" data-eg="${b.eg.join('.')}">${BK[b.eg[0]][0]}</button>`:''}</div>`+(b.plus?nots(K(i)):'');
+  else if(b.t==='e')uit+=`${b.eg&&venZet(k,{bk:b.eg[0],c:b.eg[1],p:b.eg[2],x:b.x,src:b.src})?'':''}<div class="blok"><div class="lees" data-k="${k}">${tk(b.x,k)}</div>${b.src?(b.eg?`<button class="bron" data-eg="${b.eg.join('.')}">${esc(b.src)}</button>`:`<span class="bron">${esc(b.src)}</span>`):b.eg?`<button class="bron" data-eg="${b.eg.join('.')}">${BK[b.eg[0]][0]}</button>`:''}</div>`+(b.plus?nots(K(i)):'');
   else uit+=`<div class="blok lees" data-k="${k}">${tk(b.x,k)}</div>`});
  e.innerHTML=kp()+`<div class="kol"><div class="leskop"><p>${esc(d.name)}${l.book?', '+esc(l.book):''}</p><h1>${esc(l.title)}</h1><p>${l.iso?Hf(datum(l.iso,1)):esc(l.date||'')}</p><button class="pil druk" data-druk>${ic('print')}Afdrukken</button></div><div class="dagen">${dl.map(x=>`<div class="dagv ${x[1]===nu?'nu':''}" data-d="${x[0]}">${x.slice(2).map(n=>`<button data-vr="${n}" aria-label="Vraag ${n}"><i>${n}</i></button>`).join('')}<button data-dag="${x[0]}" aria-label="${DAG[x[0]%7]}">${['Zo','Ma','Di','Wo','Do','Vr','Sa'][x[0]%7]}</button></div>`).join('')}</div>${(lnot()[p+':'+n+':pre']||[]).length?nots(p+':'+n+':pre'):''}${uit}
  <div class="blader">${d.lessons.some(x=>x.n===n-1)?`<button data-st="-1">Les ${n-1}</button>`:''}${d.lessons.some(x=>x.n===n+1)?`<button data-st="1">Les ${n+1}</button>`:''}</div></div>`;
+ /* markeringen uit de boeken bij de citaten zetten */vensterVers(Object.keys(merk()).filter(x=>x[0]==='e'));
  bovenBlad(e);L.w=w;if(dag!==null&&$('#ld'+dag))$('#ld'+dag).scrollIntoView();else e.scrollTop=stil?(sc&&L.o===p+n?sc:(D.ls||{})[p+':'+n]||0):0;L.o=p+n;dagMerk();kopLos(e)}
 let dmT;function dagMerk(){if(dmT)return;dmT=requestAnimationFrame(()=>{dmT=0;const e=scherm('les');let a=-1;$$('.ldag[id]',e).forEach(x=>{if(x.getBoundingClientRect().top<230)a=+x.id.slice(2)});$$('.dagv',e).forEach(b=>b.classList.toggle('aan',+b.dataset.d===a))})}
 function lesKlik(e){const q=s=>e.target.closest(s);let x;
@@ -1633,7 +1690,7 @@ function lesNotitie(k,j){const oud=j!==undefined?lnot()[k][j]:null;let s=oud?oud
 /* les afdrukken op A4, 11 pt */
 const DO=()=>({not:1,wij:0,...S('druk',{})});
 function drukMaak(){const l=L.d&&L.d.lessons.find(x=>x.n===L.n);if(!l)return false;const op=DO();let h=$('#druk');if(!h){h=document.createElement('div');h.id='druk';document.body.append(h)}
- const vf=(b,k)=>op.not?verf(b.x,k,false):esc(b.x),nots=k=>op.not?(lnot()[k]||[]).map(x=>`<div class="dn">${x.k==='b'?`<b>${esc(x.lbl)}</b> `:''}${esc(x.x)}${x.src?` <i>${esc(x.src)}</i>`:''}</div>`).join(''):'';let di=-1;
+ const vf=(b,k)=>op.not?verf(b.x,k,false):esc(b.x),nots=k=>op.not?(lnot()[k]||[]).map((x,j)=>`<div class="dn">${x.k==='b'?`<b>${esc(x.lbl)}</b> `:''}${x.k==='c'&&VI.has('q:'+k+':'+j)?verf(x.x,'q:'+k+':'+j,false):esc(x.x)}${x.src?` <i>${esc(x.src)}</i>`:''}</div>`).join(''):'';let di=-1;
  const uit=l.blocks.map((b,i)=>{const K=L.p+':'+L.n+':'+i,k='l:'+K;
   if(b.t==='h'){const d=/^(zon|maan|dins|woens|donder|vrij|sab)/i.test(b.x);if(d)di++;const w=op.wij&&d&&l.iso&&L.w&&L.w[isoV(plusD(vIso(l.iso),di-6))];
    return`<h2>${esc(b.x==='VOOR VERDERE STUDIE'?'Voor verdere studie':b.x.replace(/^(\S+) — /,'$1: '))}</h2>`+(w?w.e.map((x,j)=>`<div class="dw"><b>${j?'Avond':'Ochtend'}, ${rn(x[0][0],x[0][1]+1,x[0][2],x[0][3])}</b> ${esc(x[1])} <i>${esc(x[2])}</i></div>`).join(''):'')}
@@ -1967,7 +2024,7 @@ $('#balk').innerHTML=[['kopie','Kopieer','kopie'],['les','Toevoegen aan de les',
 $('#balk').addEventListener('pointerdown',e=>e.preventDefault());$('#balk').addEventListener('click',e=>{const b=e.target.closest('button');if(b)balkDoe(b.dataset)});
 document.addEventListener('click',e=>{const t=e.target,d=t.closest('[data-doe]');if(d){({zoek:zoeken,menu:ontdek,inst:instellingen})[d.dataset.doe]();return}
  const l=t.closest('a[data-lied],.kr[data-lied]');if(l){lied(+l.dataset.lied);return}
- const n=t.closest('mark.n');if(n&&vrij()){const k=n.closest('[data-k]').dataset.k,j=+n.dataset.n,m=merk()[k][j];notitieVel(m.x,x=>{if(x)m.x=x;else merk()[k].splice(j,1);bewaar();herverf(k)},()=>{merk()[k].splice(j,1);bewaar();herverf(k)});return}
+ const n=t.closest('mark.n');if(n&&vrij()){const k=n.dataset.nb||n.closest('[data-k]').dataset.k,j=+n.dataset.n,m=merk()[k][j],herverf=k=>{herverf_(k);vensterVers([k])};notitieVel(m.x,x=>{if(x)m.x=x;else merk()[k].splice(j,1);bewaar();herverf(k)},()=>{merk()[k].splice(j,1);bewaar();herverf(k)});return}
  const r=t.closest('[data-r]');if(r&&!t.closest('form')&&(r.tagName==='BUTTON'||vrij()))versPop(...r.dataset.r.split('.').map(Number))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.length)velDicht(V[V.length-1]);if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('a[role=button]')){e.preventDefault();e.target.click()}
  if(!V.length&&tab==='bijbel'&&B.klaar&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const x=$$('.blader button',scherm('bijbel'));const b=e.key==='ArrowRight'?x.find(y=>y===x[x.length-1]&&(B.b||B.c>1?x.length>1:true)):(B.b||B.c>1)?x[0]:null;if(b)b.click()}});
