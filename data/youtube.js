@@ -1,6 +1,19 @@
 (window.GD=window.GD||{})["youtube"]={
 "v": [
 [
+"vUm14m37u00",
+"Kom naar Mij toe, Ik zal u rust geven!",
+"2027-01-01T21:26:20Z",
+0,
+"2027-01-02T10:15:00Z"
+],
+[
+"TPHQqOzkW30",
+"KOM ... EN IK ZAL JE RUST GEVEN!",
+"2027-01-01T21:24:39Z",
+1
+],
+[
 "cBCJqWT1vBw",
 "Water werd wijn – Het eerste wonder van Jezus | Wekelijkse bijbelstudie 2 januari 2027",
 "2027-01-01T14:42:33Z",
@@ -104,7 +117,7 @@
 ]
 ],
 "p": {
-"PLuw7zz581Ps7Mq3hj6vYJTXz9WpNA4-1-": "2026-12-26",
+"PLuw7zz581Ps7Mq3hj6vYJTXz9WpNA4-1-": "2027-01-01",
 "PLuw7zz581Ps4ghXWdEvvLvAS6dwtQpx4L": "2026-12-22",
 "PLuw7zz581Ps5FjEoyngU5KaOoTUfhG7AP": "2024-03-28",
 "PLuw7zz581Ps4eX4fnzPxpv2db9hMR-vgH": "2024-12-21",
