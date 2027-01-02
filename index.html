@@ -1590,7 +1590,7 @@ async function speel(st,{bpm,toon,stem,ins,tx,keer,coupl,koor=[],van=0,voorspel,
  /* de delen: het voorspel en daarna de coupletten, met net genoeg tijd om adem te halen */
  const vol_=maten(st)[0].vol,tussen=min=>{/* een hele of halve maat, zodat de tel doorloopt */let g=vol_%3===0?3:2;while(g*sp<min)g+=vol_%3===0?3:2;return g*sp};
  const deel=(c,z,rust,a=0)=>{D_.push({c,z,B,a});B+=(z.duur-z.T(a))*sp+rust};
- const gat=voorGat(st)*sp+Math.max(sp,.5);/* na het voorspel één tel extra: de slottoon klinkt door en het couplet valt niet meteen in */if(voorspel&&metVoor())deel(-1,zaal(st,regelsVan(st,tx,0),false,true),gat,voorspelVan(st,tx));
+ const gat=voorGat(st)*sp;if(voorspel&&metVoor())deel(-1,zaal(st,regelsVan(st,tx,0),false,true),gat,voorspelVan(st,tx));
  for(const c of rij){const r=regelsVan(st,tx,c);deel(c,zaal(st,r,c===slotc),c===slotc?.6:tussen(.85))}
  const bewaar=(q,e)=>{o.push(q);q.onended=()=>{try{e.disconnect()}catch(z){}const w=o.indexOf(q);if(w>=0)o.splice(w,1)}};
  /* zoals een saxofonist blaast: aan het begin van een regel met de tong en van iets onderen, binnen de regel gebonden; een lange toon zwelt, wordt helderder en krijgt pas na even wat vibrato */
